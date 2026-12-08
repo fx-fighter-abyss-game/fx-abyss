@@ -9,7 +9,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    :root { color-scheme: dark; }
+    :root { color-scheme: dark; --font-scale: 1; --ui-scale: 1; --dialog-scale: 1; }
+    html { font-size: calc(16px * var(--font-scale, 1)); }
+    #start-screen, #game-screen { zoom: var(--ui-scale, 1); }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
       background-color: #070b14;
@@ -201,6 +203,7 @@
       <button id="btn-open-codex" class="w-full sm:w-auto px-5 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-purple-500/50 text-purple-200 font-bold text-sm transition flex items-center justify-center gap-2">
         <span>📖</span> 剧情与事件全图鉴
       </button>
+      <button id="btn-open-settings-start" class="w-full sm:w-auto px-5 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-600 text-slate-200 font-bold text-sm transition">⚙️ 游戏设置</button>
     </div>
     <div id="selected-identity-hint" class="text-center mt-2.5 text-xs text-slate-400">请先上方选择一位角色身份</div>
   </div>
@@ -265,6 +268,7 @@
           <button id="btn-toggle-sound" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs transition" title="音效开关">
             🔊
           </button>
+          <button id="btn-open-settings" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs transition" title="打开游戏设置">⚙️ 设置</button>
           <button id="btn-restart-top" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/50 border border-slate-700 hover:border-rose-600/60 text-slate-300 hover:text-rose-200 text-xs transition" title="返回选角界面">
             重开
           </button>
@@ -530,7 +534,7 @@
       <div class="mt-4">
         <div class="flex items-center justify-between mb-2">
           <h4 class="text-xs font-bold text-slate-200">📱 今日全网财经自媒体头条（注意甄别真伪与反指！）</h4>
-          <span class="text-[10px] text-slate-400">可信度随历史准确率暗中变化</span>
+          <span id="morning-credibility-hint" class="text-[10px] text-slate-400">可信度随历史准确率暗中变化</span>
         </div>
         <div id="morning-media-cards" class="space-y-2.5"></div>
       </div>
@@ -776,8 +780,8 @@
         <div class="flex items-center gap-1 text-xs font-bold overflow-x-auto">
           <button data-codex-tab="story" class="codex-tab px-2.5 py-1.5 border-b-2 border-purple-400 text-white whitespace-nowrap">📜 主线与月度堕落交易</button>
           <button data-codex-tab="endings" class="codex-tab px-2.5 py-1.5 border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap">🎬 结局与CG动画</button>
-          <button data-codex-tab="events" class="codex-tab px-2.5 py-1.5 border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap">🚨 日常与身份专属事件(170+)</button>
-          <button data-codex-tab="wechat" class="codex-tab px-2.5 py-1.5 border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap">💬 微信互动事件库(130+个)</button>
+          <button data-codex-tab="events" class="codex-tab px-2.5 py-1.5 border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap">🚨 日常与身份专属事件</button>
+          <button data-codex-tab="wechat" class="codex-tab px-2.5 py-1.5 border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap">💬 微信互动事件库</button>
         </div>
         <div id="codex-role-bar" class="flex items-center gap-1 text-[11px] font-bold overflow-x-auto">
           <button data-codex-role="student" class="codex-role-btn px-2 py-1 rounded-lg bg-indigo-600 text-white whitespace-nowrap">🎓 大学生</button>
@@ -788,6 +792,42 @@
         </div>
       </div>
       <div id="codex-body" class="flex-1 p-4 overflow-y-auto space-y-4 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- HOT-PLUG SETTINGS -->
+  <div id="modal-settings" class="hidden fixed inset-0 z-[100] bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="settings-panel panel rounded-2xl max-w-3xl w-full p-5 sm:p-6 border border-cyan-500/40 shadow-2xl my-auto">
+      <div class="flex items-start justify-between gap-3 mb-2">
+        <div><h2 class="text-xl font-extrabold text-white">⚙️ 游戏设置</h2><p class="text-xs text-slate-400 mt-1">开关即时生效并保存在本机；进行中的游戏无需重开。</p></div>
+        <button id="btn-close-settings" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700">✕</button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-4">
+        <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 space-y-3">
+          <div class="text-sm font-bold text-cyan-200">🎛️ 显示与窗口</div>
+          <label class="block text-xs text-slate-300">字体大小 <span id="setting-font-label" class="float-right text-cyan-300"></span><input id="setting-font-size" type="range" min="80" max="130" step="5" class="w-full mt-2 accent-cyan-400"></label>
+          <label class="block text-xs text-slate-300">主界面缩放 <span id="setting-ui-label" class="float-right text-cyan-300"></span><input id="setting-ui-scale" type="range" min="75" max="125" step="5" class="w-full mt-2 accent-cyan-400"></label>
+          <label class="block text-xs text-slate-300">弹窗大小 <span id="setting-dialog-label" class="float-right text-cyan-300"></span><input id="setting-dialog-scale" type="range" min="75" max="120" step="5" class="w-full mt-2 accent-cyan-400"></label>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 space-y-3">
+          <div class="text-sm font-bold text-emerald-200">🔊 声音</div>
+          <label class="flex items-center justify-between gap-3 text-xs text-slate-300"><span>音效</span><input id="setting-sfx-enabled" type="checkbox" class="accent-emerald-400 w-4 h-4"></label>
+          <label class="block text-xs text-slate-300">音效音量 <span id="setting-sfx-label" class="float-right text-emerald-300"></span><input id="setting-sfx-volume" type="range" min="0" max="100" step="5" class="w-full mt-2 accent-emerald-400"></label>
+          <label class="flex items-center justify-between gap-3 text-xs text-slate-300"><span>背景音乐</span><input id="setting-bgm-enabled" type="checkbox" class="accent-emerald-400 w-4 h-4"></label>
+          <label class="block text-xs text-slate-300">背景音乐音量 <span id="setting-bgm-label" class="float-right text-emerald-300"></span><input id="setting-bgm-volume" type="range" min="0" max="100" step="5" class="w-full mt-2 accent-emerald-400"></label>
+          <div class="text-[10px] text-slate-500">普通线与堕落线使用不同的原创合成旋律；静音不会影响交易音效状态。</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-950/70 border border-amber-800/50 space-y-3">
+          <div class="text-sm font-bold text-amber-200">🧪 游戏规则（可局内切换）</div>
+          <label class="flex items-start justify-between gap-3 text-xs text-slate-300"><span><strong class="text-amber-200">绝对可信</strong><br><span class="text-[10px] text-slate-500">所有媒体行情消息与其描述方向都真实一致</span></span><input id="setting-absolute-trust" type="checkbox" class="accent-amber-400 w-4 h-4 mt-1"></label>
+          <label class="flex items-start justify-between gap-3 text-xs text-slate-300"><span><strong class="text-fuchsia-200">大佬模式</strong><br><span class="text-[10px] text-slate-500">隐藏趋势/方向建议、接近强平和退市前的预警；实际行情与强平规则不变</span></span><input id="setting-expert-mode" type="checkbox" class="accent-fuchsia-400 w-4 h-4 mt-1"></label>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-950/70 border border-indigo-800/50 flex flex-col justify-between gap-3">
+          <div><div class="text-sm font-bold text-indigo-200">📌 当前模式</div><div id="setting-mode-summary" class="text-xs text-slate-400 mt-2">普通行情 · 媒体可信度按历史准确率浮动</div></div>
+          <div class="text-[10px] text-slate-500">模式设置独立保存在本机，不会改变已保存的存档进度。</div>
+        </div>
+      </div>
+      <button id="btn-settings-done" class="w-full mt-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm">完成</button>
     </div>
   </div>
 
@@ -856,6 +896,7 @@
       const AudioFX = {
         ctx: null,
         muted: false,
+        masterVolume: 0.65,
         init() {
           if (!this.ctx) {
             const AC = window.AudioContext || window.webkitAudioContext;
@@ -866,7 +907,7 @@
           }
         },
         beep(freq, dur, type = 'sine', vol = 0.08, delay = 0) {
-          if (this.muted) return;
+          if (this.muted || this.masterVolume <= 0) return;
           this.init();
           if (!this.ctx) return;
           const now = this.ctx.currentTime + delay;
@@ -874,7 +915,7 @@
           const gain = this.ctx.createGain();
           osc.type = type;
           osc.frequency.setValueAtTime(freq, now);
-          gain.gain.setValueAtTime(vol, now);
+          gain.gain.setValueAtTime(Math.max(0.0001, vol * this.masterVolume), now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
           osc.connect(gain);
           gain.connect(this.ctx.destination);
@@ -890,6 +931,154 @@
         news() { this.beep(740, 0.07, 'sine', 0.06); this.beep(980, 0.1, 'sine', 0.06, 0.08); },
         msg() { this.beep(920, 0.06, 'sine', 0.05); this.beep(1180, 0.08, 'sine', 0.05, 0.05); }
       };
+
+      const GAME_SETTINGS_KEY = 'fx_abyss_settings_v1';
+      const DEFAULT_GAME_SETTINGS = {
+        soundEnabled: true, soundVolume: 0.65,
+        musicEnabled: true, musicVolume: 0.16,
+        fontScale: 1, uiScale: 1, dialogScale: 1,
+        absoluteTrust: false, expertMode: false
+      };
+      function loadGameSettings() {
+        try {
+          const value=JSON.parse(localStorage.getItem(GAME_SETTINGS_KEY)||'{}');
+          return {...DEFAULT_GAME_SETTINGS,...(value&&typeof value==='object'?value:{})};
+        } catch(e) { return {...DEFAULT_GAME_SETTINGS}; }
+      }
+      let GAME_SETTINGS=loadGameSettings();
+
+      const BGM = {
+        timer:null, bus:null, step:0, route:null,
+        normalNotes:[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46,523.25,587.33,698.46,783.99,659.25,587.33,523.25,392],
+        fallenNotes:[196,233.08,261.63,311.13,349.23,311.13,233.08,174.61,196,233.08,277.18,311.13,261.63,233.08,196,146.83],
+        start(route='normal') {
+          if(!GAME_SETTINGS.musicEnabled||GAME_SETTINGS.musicVolume<=0||!state||state.gameOver){this.stop();return;}
+          if(this.timer&&this.route===route){this.setVolume(GAME_SETTINGS.musicVolume);return;}
+          this.stop();
+          AudioFX.init();
+          const ctx=AudioFX.ctx;if(!ctx)return;
+          if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+          this.route=route;this.step=0;
+          this.bus=ctx.createGain();this.bus.gain.value=GAME_SETTINGS.musicVolume;this.bus.connect(ctx.destination);
+          const notes=route==='fallen'?this.fallenNotes:this.normalNotes;
+          const beat=()=>{
+            if(!this.bus||!GAME_SETTINGS.musicEnabled)return;
+            const now=ctx.currentTime,osc=ctx.createOscillator(),env=ctx.createGain();
+            osc.type=route==='fallen'?'triangle':'sine';
+            osc.frequency.setValueAtTime(notes[this.step%notes.length],now);
+            env.gain.setValueAtTime(0.0001,now);
+            env.gain.linearRampToValueAtTime(0.038,now+0.07);
+            env.gain.exponentialRampToValueAtTime(0.0001,now+0.58);
+            osc.connect(env);env.connect(this.bus);osc.start(now);osc.stop(now+0.6);
+            this.step++;
+          };
+          beat();this.timer=setInterval(beat,route==='fallen'?670:780);
+        },
+        setVolume(value) {
+          if(this.bus&&AudioFX.ctx)this.bus.gain.setTargetAtTime(Math.max(0,Math.min(1,value)),AudioFX.ctx.currentTime,0.08);
+        },
+        stop() {
+          if(this.timer){clearInterval(this.timer);this.timer=null;}
+          if(this.bus){try{if(AudioFX.ctx)this.bus.gain.setTargetAtTime(0.0001,AudioFX.ctx.currentTime,0.05);this.bus.disconnect();}catch(e){}this.bus=null;}
+          this.route=null;
+        },
+        sync() {
+          const gameScreen=document.getElementById('game-screen');
+          if(state&&!state.gameOver&&gameScreen&&!gameScreen.classList.contains('hidden')&&GAME_SETTINGS.musicEnabled)this.start(state.fallenRoute?'fallen':'normal');
+          else this.stop();
+        }
+      };
+
+      function isExpertMode(){return !!GAME_SETTINGS.expertMode;}
+      function isAbsoluteTrustMode(){return !!GAME_SETTINGS.absoluteTrust;}
+      function saveGameSettings(){
+        try{localStorage.setItem(GAME_SETTINGS_KEY,JSON.stringify(GAME_SETTINGS));}catch(e){}
+      }
+      function syncSettingsControls(){
+        const values={
+          'setting-font-size':Math.round(GAME_SETTINGS.fontScale*100),
+          'setting-ui-scale':Math.round(GAME_SETTINGS.uiScale*100),
+          'setting-dialog-scale':Math.round(GAME_SETTINGS.dialogScale*100),
+          'setting-sfx-volume':Math.round(GAME_SETTINGS.soundVolume*100),
+          'setting-bgm-volume':Math.round(GAME_SETTINGS.musicVolume*100)
+        };
+        Object.entries(values).forEach(([id,value])=>{const el=document.getElementById(id);if(el)el.value=value;});
+        [['setting-sfx-enabled','soundEnabled'],['setting-bgm-enabled','musicEnabled'],['setting-absolute-trust','absoluteTrust'],['setting-expert-mode','expertMode']].forEach(([id,key])=>{const el=document.getElementById(id);if(el)el.checked=!!GAME_SETTINGS[key];});
+        const labels={'setting-font-label':values['setting-font-size']+'%','setting-ui-label':values['setting-ui-scale']+'%','setting-dialog-label':values['setting-dialog-scale']+'%','setting-sfx-label':values['setting-sfx-volume']+'%','setting-bgm-label':values['setting-bgm-volume']+'%'};
+        Object.entries(labels).forEach(([id,value])=>{const el=document.getElementById(id);if(el)el.textContent=value;});
+        const summary=document.getElementById('setting-mode-summary');
+        if(summary)summary.textContent=`${GAME_SETTINGS.absoluteTrust?'绝对可信：媒体方向与实际行情一致':'普通行情：媒体可信度随历史准确率浮动'} · ${GAME_SETTINGS.expertMode?'大佬模式：提示已隐藏':'标准提示'} · ${state&&state.fallenRoute?'堕落线专属音乐':'正常线音乐'}`;
+      }
+      function applyGameSettings(refresh=true){
+        const root=document.documentElement;
+        root.style.fontSize=`${Math.round(16*GAME_SETTINGS.fontScale)}px`;
+        root.style.setProperty('--ui-scale',String(GAME_SETTINGS.uiScale));
+        root.style.setProperty('--dialog-scale',String(GAME_SETTINGS.dialogScale));
+        const dialogSelectors=['#modal-intro > div','#modal-morning > div','#modal-calendar > div','#modal-wechat > div','#modal-event-card','#modal-eod > div','#modal-finance > div','#modal-codex > div','#modal-settings > div','#go-card'];
+        document.querySelectorAll(dialogSelectors.join(',')).forEach((el)=>{el.style.zoom=String(GAME_SETTINGS.dialogScale);});
+        AudioFX.masterVolume=GAME_SETTINGS.soundVolume;
+        AudioFX.muted=!GAME_SETTINGS.soundEnabled;
+        const soundBtn=document.getElementById('btn-toggle-sound');
+        if(soundBtn)soundBtn.textContent=GAME_SETTINGS.soundEnabled?'🔊':'🔇';
+        BGM.sync();
+        if(refresh&&state&&!state.gameOver){
+          refreshMediaTruthMode();
+          renderAll();
+          renderMediaTab();
+          renderSymbolRelatedNews();
+          drawKlineChart();
+        }
+        syncSettingsControls();
+      }
+      function refreshMediaTruthMode(){
+        if(!state)return;
+        const update=(item)=>{
+          if(!item||!item.symbol)return item;
+          const plat=MEDIA_PLATFORMS.find(p=>p.id===item.platformId||p.name===item.platformName);
+          if(!plat)return item;
+          if(item.realDir===undefined){const inst=state.market[item.symbol];item.realDir=inst&&inst.bias<0?-1:1;}
+          if(item.reportedDir===undefined)item.reportedDir=item.claimedDir!==undefined?item.claimedDir:(item.recAction==='SHORT'?-1:(item.recAction==='LONG'?1:0));
+          if(item.isHold===undefined)item.isHold=item.recAction==='HOLD'||item.reportedDir===0;
+          if(!item.truthfulText){
+            if(item.isHold)item.truthfulText=item.text;
+            else {const pool=PLATFORM_HEADLINES[plat.id][item.realDir>0?'up':'down'];item.truthfulText=pool[Math.floor(Math.random()*pool.length)](item.symbol);}
+          }
+          if(!item.reportedText)item.reportedText=item.text;
+          const direction=GAME_SETTINGS.absoluteTrust?item.realDir:item.reportedDir;
+          item.claimedDir=item.isHold?0:direction;
+          item.recAction=item.isHold?'HOLD':(direction>0?'LONG':'SHORT');
+          item.text=GAME_SETTINGS.absoluteTrust?(item.truthfulText||item.text):(item.reportedText||item.text);
+          return item;
+        };
+        if(Array.isArray(state.morningNews))state.morningNews.forEach(update);
+        if(Array.isArray(state.mediaLiveFeed))state.mediaLiveFeed.forEach(update);
+        const hint=document.getElementById('morning-credibility-hint');
+        if(hint)hint.textContent=GAME_SETTINGS.absoluteTrust?'绝对可信：媒体方向与实际行情一致':'可信度随历史准确率暗中变化';
+        const cards=document.getElementById('morning-media-cards');
+        if(cards&&Array.isArray(state.morningNews))cards.innerHTML=state.morningNews.map((n)=>`<div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col gap-1"><div class="flex items-center justify-between gap-2"><span class="px-2 py-0.5 rounded text-[10px] font-bold border ${n.badgeColor}">${n.badge} · ${n.platformName}</span><div class="flex items-center gap-1.5"><span class="font-mono-num text-[11px] font-bold text-slate-200">${n.symbol}</span>${getRecActionBadge(n.recAction)}</div></div><div class="text-xs text-slate-200 leading-relaxed mt-0.5">${n.text}</div></div>`).join('');
+      }
+      function updateGameSetting(key,value){
+        GAME_SETTINGS[key]=value;
+        saveGameSettings();
+        applyGameSettings(true);
+      }
+      function openSettingsModal(){
+        syncSettingsControls();
+        document.getElementById('modal-settings').classList.remove('hidden');
+      }
+      function closeSettingsModal(){document.getElementById('modal-settings').classList.add('hidden');}
+      function bindSettingsControls(){
+        const ranges=[['setting-font-size','fontScale'],['setting-ui-scale','uiScale'],['setting-dialog-scale','dialogScale'],['setting-sfx-volume','soundVolume'],['setting-bgm-volume','musicVolume']];
+        ranges.forEach(([id,key])=>{
+          const el=document.getElementById(id);if(!el)return;
+          el.addEventListener('input',()=>{updateGameSetting(key,Number(el.value)/(key.includes('Volume')?100:100));});
+        });
+        [['setting-sfx-enabled','soundEnabled'],['setting-bgm-enabled','musicEnabled'],['setting-absolute-trust','absoluteTrust'],['setting-expert-mode','expertMode']].forEach(([id,key])=>{
+          const el=document.getElementById(id);if(el)el.addEventListener('change',()=>updateGameSetting(key,el.checked));
+        });
+        ['btn-open-settings','btn-open-settings-start'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('click',openSettingsModal);});
+        ['btn-close-settings','btn-settings-done'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('click',closeSettingsModal);});
+      }
 
       // ============================================================
       // 2. STATIC DATA: IDENTITIES, CORE + ROTATING STOCK POOL, MEDIA
@@ -3254,6 +3443,191 @@
         }
       ];
 
+      // Expanded route-aware one-time story events. Regular and fallen routes have distinct pools.
+      const EXTRA_EMERGENCIES_BY_IDENTITY = {
+        student: [
+          { id:'emg_stu_scholarship_appeal', once:true, normalOnly:true, title:'🚨 突发事件：奖学金复核材料被退回', desc:'学院通知你有机会申诉奖学金，但今天必须补齐材料费与证明文件；错过就失去本学期资格。', choices:[
+            { text:'花 $180 补齐材料并申诉 (-$180，信用+8，尊严+5)', fn:(s)=>{payOrDebt(180);applyAttrs({credit:8,dignity:5});addDiary('补交奖学金复核材料费 $180。','info');} },
+            { text:'放弃申诉，保留现金（精神-4）', fn:()=>applyAttrs({sanity:-4}) }
+          ]},
+          { id:'emg_stu_roommate_eviction', once:true, title:'🚨 突发事件：室友临时退租，房租缺口落到你头上', desc:'室友家里有事要提前搬走，房东要求你今天补上 $420 空床位房租，否则下周更换整套租约。', choices:[
+            { text:'垫付 $420 保住宿舍 (人际+8，信用+4)', fn:(s)=>{payOrDebt(420);applyAttrs({bond:8,credit:4});} },
+            { text:'拒绝垫钱并另找合租（尊严+4，精神-6）', fn:()=>{applyAttrs({dignity:4,sanity:-6});} }
+          ]}
+        ],
+        housewife: [
+          { id:'emg_hw_heating_break', once:true, normalOnly:true, title:'🚨 突发事件：寒潮夜里暖气管爆裂', desc:'豆豆房间的暖气管突然漏水，物业要求立刻找师傅抢修，拖到明天会泡坏地板。', choices:[
+            { text:'支付 $360 加急维修费 (-$360，健康+8)', fn:()=>{payOrDebt(360);applyAttrs({health:8});} },
+            { text:'先关闭阀门等普通师傅（健康-8，精神-5）', fn:()=>applyAttrs({health:-8,sanity:-5}) }
+          ]},
+          { id:'emg_hw_school_trip', once:true, title:'🚨 突发事件：豆豆春游当天走失十分钟', desc:'老师急促来电说孩子集合时没跟上队伍，找到后豆豆吓哭了，学校建议家长今天接回并陪伴。', choices:[
+            { text:'立刻接回家陪伴（人际+10，精神+8，日常费+$10）', fn:(s)=>{s.dailyCostMod+=10;applyAttrs({bond:10,sanity:8});} },
+            { text:'请丈夫代接，自己赶回去盯盘（人际-8，精神-6）', fn:()=>applyAttrs({bond:-8,sanity:-6}) }
+          ]}
+        ],
+        salaryman: [
+          { id:'emg_sal_layoff_notice', once:true, normalOnly:true, title:'🚨 突发事件：收到部门裁撤与转岗通知', desc:'主管告诉你团队将在本周裁撤，今天必须决定接受外地转岗，或领一笔补偿离开。', choices:[
+            { text:'接受转岗稳住收入（信用+8，健康-8）', fn:()=>applyAttrs({credit:8,health:-8}) },
+            { text:'领取 $1,200 补偿并离职 (+$1,200，尊严+6，精神-8)', fn:(s)=>{s.balance+=1200;s.sideIncomeToday+=1200;applyAttrs({dignity:6,sanity:-8});} }
+          ]},
+          { id:'emg_sal_data_loss', once:true, title:'🚨 突发事件：项目备份盘损坏，客户数据无法读取', desc:'上线前夜备份盘突然损坏，主管要求你立刻找数据恢复服务，否则项目延期将影响团队奖金。', choices:[
+            { text:'自费 $260 找专业恢复 (-$260，信用+10)', fn:()=>{payOrDebt(260);applyAttrs({credit:10});} },
+            { text:'如实上报并申请延期（信用-6，尊严+4）', fn:()=>applyAttrs({credit:-6,dignity:4}) }
+          ]}
+        ],
+        freelancer: [
+          { id:'emg_free_knee_injury', once:true, title:'🚨 突发事件：连续赶单导致膝盖扭伤', desc:'下楼搬货时膝盖突然一软，医生建议至少休息两天；平台订单还在不断进来。', choices:[
+            { text:'花 $210 检查治疗并休息 (-$210，健康+12)', fn:()=>{payOrDebt(210);applyAttrs({health:12});} },
+            { text:'贴膏药继续跑单（健康-14，信用-5）', fn:()=>applyAttrs({health:-14,credit:-5}) }
+          ]},
+          { id:'emg_free_phone_crack', once:true, title:'🚨 突发事件：导航手机摔坏，全天订单路线中断', desc:'手机屏幕和定位模块同时失灵，没有导航就接不了远单，维修店报价 $320。', choices:[
+            { text:'花 $320 维修并保住接单能力 (-$320，信用+5)', fn:()=>{payOrDebt(320);applyAttrs({credit:5});} },
+            { text:'租备用机跑短单（未来2天收入下降，健康-4）', fn:(s)=>{s.baseJobBonus-=45;applyAttrs({health:-4});} }
+          ]}
+        ],
+        heir: [
+          { id:'emg_heir_board_audit', once:true, normalOnly:true, title:'🚨 突发事件：家族审计要求解释私人账户流水', desc:'家族财务室发现你连续多笔高风险交易，要求今天提交说明；父亲表示这是最后一次给你自证的机会。', choices:[
+            { text:'提交真实流水并接受审查（信用+12，尊严-5，堕落-8）', fn:()=>{applyAttrs({credit:12,dignity:-5});addCorruption(-8);} },
+            { text:'花 $500 请顾问整理解释材料 (-$500，信用+5，精神-8)', fn:()=>{payOrDebt(500);applyAttrs({credit:5,sanity:-8});} }
+          ]},
+          { id:'emg_heir_artwork_damage', once:true, title:'🚨 突发事件：家族收藏室恒温系统故障', desc:'一批画作需要立刻转移并修复恒温设备，管家提醒损失会由经手人承担。', choices:[
+            { text:'承担 $900 紧急保全费 (-$900，信用+8，尊严+6)', fn:()=>{payOrDebt(900);applyAttrs({credit:8,dignity:6});} },
+            { text:'推给管理公司处理（信用-10，人际-6）', fn:()=>applyAttrs({credit:-10,bond:-6}) }
+          ]}
+        ]
+      };
+      Object.keys(EXTRA_EMERGENCIES_BY_IDENTITY).forEach((role) => (EMERGENCIES_BY_IDENTITY[role] || (EMERGENCIES_BY_IDENTITY[role]=[])).push(...EXTRA_EMERGENCIES_BY_IDENTITY[role]));
+
+      const EXTRA_DILEMMA_EVENTS = [
+        { id:'dil_truth_about_debt', once:true, normalOnly:true, title:'⚖️ 人生抉择：向恋人坦白负债，还是继续隐瞒', desc:'恋人发现你最近频繁借钱，直接问起账户里那笔债。坦白会短期伤感情，但隐瞒可能让信任彻底断裂。', choices:[
+          { text:'完整摊开账目并一起制定预算（好感-5，信用+10，精神+4）', fn:()=>{state.romance.affection=Math.max(0,state.romance.affection-5);applyAttrs({credit:10,sanity:4});} },
+          { text:'继续说只是临时周转（好感+2，尊严-8，堕落+8）', fn:()=>{state.romance.affection=Math.min(100,state.romance.affection+2);applyAttrs({dignity:-8});addCorruption(8);} }
+        ]},
+        { id:'dil_reduce_leverage', once:true, title:'⚖️ 人生抉择：缩小仓位保住现金，还是继续追高', desc:'几笔交易连续获利后，群里都在喊行情才刚开始；与此同时，你的可用现金已经不足一个月生活费。', choices:[
+          { text:'主动降杠杆并留足生活费（信用+8，尊严+5，堕落-6）', fn:()=>{applyAttrs({credit:8,dignity:5});addCorruption(-6);} },
+          { text:'趁热继续加码搏一把（精神+6，尊严-8，堕落+10）', fn:()=>{applyAttrs({sanity:6,dignity:-8});addCorruption(10);} }
+        ]},
+        { id:'dil_friend_bailout', once:true, normalOnly:true, title:'⚖️ 人生抉择：老友求你担保一笔借款', desc:'认识多年的朋友急着贷款周转，希望你做共同担保人；拒绝会伤感情，答应则可能把对方的债也背到自己身上。', choices:[
+          { text:'签担保并约定清晰还款计划（人际+10，信用-4）', fn:()=>applyAttrs({bond:10,credit:-4}) },
+          { text:'拒绝担保但帮忙列预算（人际-3，尊严+6）', fn:()=>applyAttrs({bond:-3,dignity:6}) }
+        ]},
+        { id:'dil_public_or_private', once:true, normalOnly:true, title:'⚖️ 人生抉择：公开交易记录，还是保护私人生活', desc:'一位财经博主想用你的账户记录做风险教育案例，承诺支付稿费，但公开后可能被熟人认出。', choices:[
+          { text:'匿名公开并收下 $280 稿费 (+$280，信用+6，尊严+4)', fn:()=>{state.balance+=280;state.sideIncomeToday+=280;applyAttrs({credit:6,dignity:4});} },
+          { text:'拒绝曝光，自己整理复盘（精神+6，信用+3）', fn:()=>applyAttrs({sanity:6,credit:3}) }
+        ]},
+        { id:'dil_fallen_contact_cut', once:true, fallenOnly:true, title:'😈 人生抉择：切断放贷人与带单群，还是继续借力', desc:'你发现每次周转都让债务滚得更快。诱导者承诺再给一笔钱，前提是你继续替他拉人入局。', choices:[
+          { text:'拉黑渠道并停掉交易（信用+8，尊严+6，堕落-12）', fn:()=>{applyAttrs({credit:8,dignity:6});addCorruption(-12);} },
+          { text:'接下最后一笔黑金（+$900，负债+$1,100，人际-8）', fn:()=>{state.balance+=900;state.debt+=1100;state.sideIncomeToday+=900;applyAttrs({bond:-8});addCorruption(10);} }
+        ]},
+        { id:'dil_fallen_family_cutoff', once:true, fallenOnly:true, title:'😈 人生抉择：家人发来最后通牒', desc:'家人说不会再替你承担债务，也不会替你向亲戚解释。你可以面对后果，也可以继续把责任推给他们。', choices:[
+          { text:'承认欠款并停止向家里伸手（人际+5，尊严+8，堕落-10）', fn:()=>{applyAttrs({bond:5,dignity:8});addCorruption(-10);} },
+          { text:'编造新理由再借 $400 (+$400，人际-15，尊严-8)', fn:()=>{state.balance+=400;state.sideIncomeToday+=400;applyAttrs({bond:-15,dignity:-8});addCorruption(8);} }
+        ]}
+      ];
+      DILEMMA_EVENTS.push(...EXTRA_DILEMMA_EVENTS);
+
+      const EXTRA_OPPORTUNITY_EVENTS = [
+        { id:'opp_normal_fee_refund', once:true, normalOnly:true, title:'✨ 机遇事件：旧设备押金意外退回', desc:'维修店核对单据后发现上次多收了一笔押金，主动联系你退还。', choices:[{text:'收下 $130 并存入备用金 (+$130，信用+3)',fn:()=>{state.balance+=130;state.sideIncomeToday+=130;applyAttrs({credit:3});}}]},
+        { id:'opp_normal_training_grant', once:true, normalOnly:true, title:'✨ 机遇事件：社区/公司技能培训补助', desc:'你之前报名的公开培训项目抽中补助名额，费用由主办方承担，还给你一份交通津贴。', choices:[{text:'参加培训并收下 $90 津贴 (+$90，信用+5，精神+4)',fn:()=>{state.balance+=90;state.sideIncomeToday+=90;applyAttrs({credit:5,sanity:4});}}]},
+        { id:'opp_public_health_bonus', once:true, title:'✨ 机遇事件：体检抽奖中得健康礼包', desc:'社区活动抽奖抽中一份健康礼包和复诊券，刚好能减轻最近的疲惫。', choices:[{text:'领用礼包调养身体（健康+10，精神+5）',fn:()=>applyAttrs({health:10,sanity:5})}]},
+        { id:'opp_fallen_debt_rebate', once:true, fallenOnly:true, title:'😈 机遇事件：旧债机构误退一笔手续费', desc:'一笔已结清账单的重复手续费被退回，但你知道这只是偶然，不代表债务消失。', choices:[{text:'收下 $240 先偿还部分欠款 (+$240，信用+4)',fn:()=>{state.balance+=240;state.sideIncomeToday+=240;state.debt=Math.max(0,state.debt-240);applyAttrs({credit:4});}}]},
+        { id:'opp_fallen_quick_job', once:true, fallenOnly:true, title:'😈 机遇事件：熟人介绍一笔灰色急单', desc:'熟人给你一个报酬不错的临时活，但要求你别问太多细节；钱能救急，风险也摆在眼前。', choices:[{text:'接单拿 $360 (+$360，尊严-6，堕落+8)',fn:()=>{state.balance+=360;state.sideIncomeToday+=360;applyAttrs({dignity:-6});addCorruption(8);}}]},
+        { id:'opp_fallen_friend_repayment', once:true, fallenOnly:true, title:'😈 机遇事件：旧友归还一笔欠款', desc:'一位曾被你借过钱的朋友终于凑齐了还款，附带一条劝你停手的信息。', choices:[{text:'收回 $180 并先还账 (+$180，负债-$180，人际+4)',fn:()=>{state.balance+=180;state.sideIncomeToday+=180;state.debt=Math.max(0,state.debt-180);applyAttrs({bond:4});}}]}
+      ];
+      OPPORTUNITY_EVENTS.push(...EXTRA_OPPORTUNITY_EVENTS);
+
+      const EXTRA_CONDITIONAL_EVENTS = [
+        { id:'cond_low_sanity_help', once:true, normalOnly:true, badge:'🧠 精神低落条件触发', title:'精神见底：朋友约你离开屏幕喘口气', desc:'连续熬夜后，你开始忘记刚才做过什么。朋友约你去走走，也提醒你别再把全部希望押在一笔交易上。', cond:(s)=>s.attrs.sanity<=28, choices:[
+          {text:'暂停交易半天，找人聊聊（精神+16，人际+6，堕落-6）',fn:()=>{applyAttrs({sanity:16,bond:6});addCorruption(-6);}},
+          {text:'谢绝邀约继续硬撑（精神-6，尊严+2）',fn:()=>applyAttrs({sanity:-6,dignity:2})}
+        ]},
+        { id:'cond_high_debt_review', once:true, badge:'💳 债务超过75%条件触发', title:'负债逼近红线：银行要求补交还款计划', desc:'多笔账单合并后，贷款机构要求你说明未来三十天的偿还来源。', cond:(s)=>s.maxDebt>0&&s.debt/s.maxDebt>=0.75, choices:[
+          {text:'主动偿还 $300 并提交预算 (-$300，信用+8)',fn:()=>{payOrDebt(300);state.debt=Math.max(0,state.debt-300);applyAttrs({credit:8});}},
+          {text:'回避联络继续加仓（信用-10，精神-6，堕落+6）',fn:()=>{applyAttrs({credit:-10,sanity:-6});addCorruption(6);}}
+        ]},
+        { id:'cond_high_dignity_offer', once:true, normalOnly:true, badge:'👑 尊严≥85条件触发', title:'口碑累积：受邀分享一次风险复盘', desc:'你最近一直坚持记录交易理由，社区邀请你分享风险控制心得，并提供交通补贴。', cond:(s)=>s.attrs.dignity>=85&&s.attrs.credit>=55, choices:[
+          {text:'接受邀请，分享复盘 (+$120，信用+6，人际+5)',fn:()=>{state.balance+=120;state.sideIncomeToday+=120;applyAttrs({credit:6,bond:5});}},
+          {text:'婉拒公开露脸，继续低调（精神+5）',fn:()=>applyAttrs({sanity:5})}
+        ]},
+        { id:'cond_low_bond_reconnect', once:true, normalOnly:true, badge:'🤝 人际≤25条件触发', title:'关系疏远：老友发来一句“最近还好吗”', desc:'好久没联系的老友察觉你情绪低落，愿意陪你聊聊，但你需要先放下手机。', cond:(s)=>s.attrs.bond<=25&&!s.fallenRoute, choices:[
+          {text:'如实说出压力并约见面（人际+14，精神+7）',fn:()=>applyAttrs({bond:14,sanity:7})},
+          {text:'敷衍回复后继续忙（人际-4，精神+2）',fn:()=>applyAttrs({bond:-4,sanity:2})}
+        ]},
+        { id:'cond_fallen_credit_collapse', once:true, fallenOnly:true, badge:'😈 堕落线信用≤30触发', title:'信用崩坏：合作方要求现金结算', desc:'对方不再接受你的承诺，只肯在你补足一笔保证金后继续合作。', cond:(s)=>s.fallenRoute&&s.attrs.credit<=30, choices:[
+          {text:'交 $260 保证金续命 (-$260，信用+3，堕落+4)',fn:()=>{payOrDebt(260);applyAttrs({credit:3});addCorruption(4);}},
+          {text:'拒绝追加投入并退出合作（尊严+4，人际-8）',fn:()=>applyAttrs({dignity:4,bond:-8})}
+        ]},
+        { id:'cond_fallen_bond_collapse', once:true, fallenOnly:true, badge:'😈 堕落线人际≤20触发', title:'亲友拉黑：最后一位愿意帮忙的人也沉默了', desc:'通讯录里还愿意回你消息的人越来越少，旧同事只留下一个转账备注：“别再借了。”', cond:(s)=>s.fallenRoute&&s.attrs.bond<=20, choices:[
+          {text:'删除放贷联系人，给亲友道歉（人际+8，堕落-8）',fn:()=>{applyAttrs({bond:8});addCorruption(-8);}},
+          {text:'转向更危险的借款渠道（精神+3，信用-8，堕落+8）',fn:()=>{applyAttrs({sanity:3,credit:-8});addCorruption(8);}}
+        ]}
+      ];
+      CONDITIONAL_EVENTS.push(...EXTRA_CONDITIONAL_EVENTS);
+      const NORMAL_ONLY_CONDITIONAL_IDS = new Set(['cond_romance_peak']);
+      const FALLEN_ONLY_CONDITIONAL_IDS = new Set(['cond_fallen_awakening']);
+      CONDITIONAL_EVENTS.forEach((ev)=>{if(NORMAL_ONLY_CONDITIONAL_IDS.has(ev.id))ev.normalOnly=true;if(FALLEN_ONLY_CONDITIONAL_IDS.has(ev.id))ev.fallenOnly=true;});
+      const NORMAL_ONLY_DILEMMA_IDS = new Set(['dil_cohabit']);
+      DILEMMA_EVENTS.forEach((ev)=>{if(NORMAL_ONLY_DILEMMA_IDS.has(ev.id))ev.normalOnly=true;});
+
+      const EXTRA_FORCED_EVENTS_BY_ROLE = {
+        student: [
+          {id:'forced_stu_exam_fee',normalOnly:true,title:'⚠️ 强制事件：期末重修与住宿滞纳金到期',desc:'教务处要求今天缴纳重修和住宿滞纳金，否则暂停考试资格。',choices:[{text:'缴纳 $260 并补办手续 (-$260，信用+4)',fn:()=>{payOrDebt(260);applyAttrs({credit:4});}},{text:'拖延到期被记处分（信用-10，尊严-8）',fn:()=>applyAttrs({credit:-10,dignity:-8})}]},
+          {id:'forced_stu_collect',fallenOnly:true,title:'😈 强制事件：催收人员把账单贴到宿舍门口',desc:'室友和楼管都看到了你的逾期记录，必须处理现场留下的清洁与门禁更换费用。',choices:[{text:'支付 $180 清理并换门禁 (-$180，人际-4)',fn:()=>{payOrDebt(180);applyAttrs({bond:-4});}},{text:'拒绝处理，继续被宿舍孤立（精神-8，人际-8）',fn:()=>applyAttrs({sanity:-8,bond:-8})}]}
+        ],
+        housewife: [
+          {id:'forced_hw_school_fee',normalOnly:true,title:'⚠️ 强制事件：幼儿园活动费截止缴纳',desc:'老师通知今天是春游与课程材料费最后缴纳日，逾期豆豆将无法参加活动。',choices:[{text:'缴纳 $190 费用 (-$190，人际+4)',fn:()=>{payOrDebt(190);applyAttrs({bond:4});}},{text:'申请缓缴并接受老师提醒（人际-6，尊严-3）',fn:()=>applyAttrs({bond:-6,dignity:-3})}]},
+          {id:'forced_hw_collector',fallenOnly:true,title:'😈 强制事件：家用账户被追加逾期扣款',desc:'共同账户因你隐藏的借款被扣收罚金，家庭成员要求你今天给出明确处理方案。',choices:[{text:'补缴 $320 罚金 (-$320，信用-3)',fn:()=>{payOrDebt(320);applyAttrs({credit:-3});}},{text:'继续推诿，承担家庭冲突（人际-12，精神-6）',fn:()=>applyAttrs({bond:-12,sanity:-6})}]}
+        ],
+        salaryman: [
+          {id:'forced_sal_training',normalOnly:true,title:'⚠️ 强制事件：公司合规培训补考与工位罚款',desc:'你错过了必须参加的合规培训，公司要求今天补考并缴纳行政处理费。',choices:[{text:'缴纳 $140 并完成补考 (-$140，信用+5)',fn:()=>{payOrDebt(140);applyAttrs({credit:5});}},{text:'拒绝补考，接受绩效扣分（信用-9，尊严-4）',fn:()=>applyAttrs({credit:-9,dignity:-4})}]},
+          {id:'forced_sal_lender',fallenOnly:true,title:'😈 强制事件：地下借款服务费自动到期',desc:'借款渠道发来最后通知，要求今天结清服务费，否则继续增加欠款与催收压力。',choices:[{text:'缴纳 $280 服务费 (-$280，精神-4)',fn:()=>{payOrDebt(280);applyAttrs({sanity:-4});}},{text:'拒付并拉黑号码（信用-10，人际-6）',fn:()=>applyAttrs({credit:-10,bond:-6})}]}
+        ],
+        freelancer: [
+          {id:'forced_free_vehicle_fine',normalOnly:true,title:'⚠️ 强制事件：车辆年检与平台证件复核',desc:'平台要求今天上传有效证件和车辆年检记录，缺一项就暂停接单。',choices:[{text:'支付 $210 完成年检与复核 (-$210，信用+4)',fn:()=>{payOrDebt(210);applyAttrs({credit:4});}},{text:'暂时停单处理手续（现金流减少，精神-4）',fn:()=>{state.baseJobBonus-=80;applyAttrs({sanity:-4});}}]},
+          {id:'forced_free_blackmarket_fee',fallenOnly:true,title:'😈 强制事件：黑市渠道扣押装备索要费用',desc:'你之前接触的灰色中间人扣下了部分装备，要求今天交一笔“保管费”才肯归还。',choices:[{text:'支付 $240 赎回装备 (-$240，尊严-6)',fn:()=>{payOrDebt(240);applyAttrs({dignity:-6});}},{text:'放弃装备并断开联系（健康-5，信用-4）',fn:()=>applyAttrs({health:-5,credit:-4})}]}
+        ],
+        heir: [
+          {id:'forced_heir_trust_fee',normalOnly:true,title:'⚠️ 强制事件：家族信托年度审计费用到期',desc:'信托管理处要求你补齐一笔审计与文件费用，逾期将冻结下一期合法分配。',choices:[{text:'支付 $780 完成审计 (-$780，信用+7)',fn:()=>{payOrDebt(780);applyAttrs({credit:7});}},{text:'交由管家延期处理（尊严-8，人际-4）',fn:()=>applyAttrs({dignity:-8,bond:-4})}]},
+          {id:'forced_heir_blackmail',fallenOnly:true,title:'😈 强制事件：老K要求偿还“保密服务费”',desc:'老K发来账单，威胁若不付费就公开你曾经提供的家族内部信息。',choices:[{text:'支付 $650 暂时压下争端 (-$650，尊严-8)',fn:()=>{payOrDebt(650);applyAttrs({dignity:-8});}},{text:'拒绝付款并准备面对曝光（信用-12，人际-8）',fn:()=>applyAttrs({credit:-12,bond:-8})}]}
+        ]
+      };
+      Object.keys(EXTRA_FORCED_EVENTS_BY_ROLE).forEach((role)=>(FORCED_IDENTITY_EVENTS[role]||[]).push(...EXTRA_FORCED_EVENTS_BY_ROLE[role]));
+
+      const EXTRA_FALLEN_LIFE_EVENTS = [
+        {id:'fallen_life_late_notice',once:true,fallenOnly:true,title:'😈【堕落日常】逾期账单短信接连弹出',desc:'几家机构同时提醒你的账单已逾期，今天处理能减少下一轮滞纳金。',choices:[{text:'缴清 $160 逾期费 (-$160，信用+3)',fn:()=>{payOrDebt(160);applyAttrs({credit:3});}},{text:'暂时不接电话（精神-4，信用-5）',fn:()=>applyAttrs({sanity:-4,credit:-5})}]},
+        {id:'fallen_life_family_distance',once:true,fallenOnly:true,title:'😈【堕落日常】家人群里只剩下账单截图',desc:'过去会主动关心你的家人现在只发来催款和账单，你需要决定是否回应。',choices:[{text:'承认问题并提出还款安排（人际+6，尊严+4，堕落-6）',fn:()=>{applyAttrs({bond:6,dignity:4});addCorruption(-6);}},{text:'退群并继续借新还旧（人际-8，信用-5，堕落+6）',fn:()=>{applyAttrs({bond:-8,credit:-5});addCorruption(6);}}]},
+        {id:'fallen_life_partner_boundary',once:true,fallenOnly:true,title:'😈【堕落日常】恋人把共同账户改成双重确认',desc:'TA担心你继续挪用生活费，提出每笔共同支出都要两人确认。',choices:[{text:'接受共同预算（好感+5，堕落-6）',fn:()=>{state.romance.affection=Math.min(100,state.romance.affection+5);addCorruption(-6);}},{text:'恼火拒绝监督（好感-10，尊严+3）',fn:()=>{state.romance.affection=Math.max(0,state.romance.affection-10);applyAttrs({dignity:3});}}]},
+        {id:'fallen_life_work_suspension',once:true,fallenOnly:true,title:'😈【堕落日常】工作/接单账号被临时停权',desc:'平台或单位要求你解释近期异常资金往来，核查期间收入会暂时中断。',choices:[{text:'提交说明并停工一天（信用+4，精神-3）',fn:()=>applyAttrs({credit:4,sanity:-3})},{text:'找熟人走灰色申诉渠道（-$120，信用-4，堕落+5）',fn:()=>{payOrDebt(120);applyAttrs({credit:-4});addCorruption(5);}}]},
+        {id:'fallen_life_emergency_interest',once:true,fallenOnly:true,title:'😈【堕落日常】高息周转款自动扣息',desc:'之前借下的周转款到期，系统自动按约扣收本期利息。',choices:[{text:'支付 $210 利息 (-$210，精神-2)',fn:()=>{payOrDebt(210);applyAttrs({sanity:-2});}},{text:'借新款展期（负债+$280，信用-5，堕落+4）',fn:()=>{state.debt+=280;applyAttrs({credit:-5});addCorruption(4);}}]},
+        {id:'fallen_life_ally_repay',once:true,fallenOnly:true,title:'😈【堕落日常】曾经被你拉进盘的人来讨说法',desc:'一位旧同事亏损后找上门，要求你退还当初收取的“带单费”。',choices:[{text:'退还 $180 并结束纠纷 (-$180，人际+4)',fn:()=>{payOrDebt(180);applyAttrs({bond:4});}},{text:'拒绝退款并拉黑（人际-12，信用-6）',fn:()=>applyAttrs({bond:-12,credit:-6})}]}
+      ];
+
+      const NORMAL_ONLY_LIFE_IDS = new Set(['friend_borrow','family_audit','gen_old_debt_return','gen_stray_cat','gen_gym_trial']);
+      LIFE_EVENTS.forEach((ev)=>{if(NORMAL_ONLY_LIFE_IDS.has(ev.id))ev.normalOnly=true;});
+      ['work','rest','date'].forEach((cat)=>{const first=ACTION_SURPRISES[cat]&&ACTION_SURPRISES[cat][0];if(first)first.normalOnly=true;});
+      const PRO_HINT_EVENT_IDS = new Set(['whistleblower_delist']);
+      LIFE_EVENTS.forEach((ev)=>{if(PRO_HINT_EVENT_IDS.has(ev.id))ev.proHint=true;});
+      const PRO_HINT_DILEMMA_IDS = new Set(['dil_delist_secret']);
+      DILEMMA_EVENTS.forEach((ev)=>{if(PRO_HINT_DILEMMA_IDS.has(ev.id))ev.proHint=true;});
+      const NORMAL_ONLY_EMERGENCY_IDS = new Set(['emg_stu_dad_ill','emg_hw_supplier_run','emg_sal_mom_surgery','emg_free_dad_injury','emg_heir_card_freeze']);
+      Object.values(EMERGENCIES_BY_IDENTITY).flat().forEach((ev)=>{if(NORMAL_ONLY_EMERGENCY_IDS.has(ev.id))ev.normalOnly=true;});
+      const NORMAL_ONLY_FORCED_IDS = new Set(['forced_stu_tuition','forced_hw_inlaw','forced_sal_medical','forced_free_ban','forced_heir_trust']);
+      Object.values(FORCED_IDENTITY_EVENTS).flat().forEach((ev)=>{if(NORMAL_ONLY_FORCED_IDS.has(ev.id))ev.normalOnly=true;});
+      const NORMAL_ONLY_GENERIC_WC = {
+        WECHAT_PARENTS_15:['wp2','wp4','wp5','wp7','wp8','wp15'],
+        WECHAT_PARTNER_15:['wpt1','wpt2','wpt3','wpt8','wpt9','wpt10','wpt11','wpt14','wpt15'],
+        WECHAT_GROUP_15:['wg2','wg4','wg5','wg8','wg10','wg13']
+      };
+      Object.entries(NORMAL_ONLY_GENERIC_WC).forEach(([name,ids])=>{const pool=({WECHAT_PARENTS_15,WECHAT_PARTNER_15,WECHAT_GROUP_15})[name];pool.forEach((ev)=>{if(ids.includes(ev.id))ev.normalOnly=true;});});
+      const NORMAL_ONLY_ROLE_WC_SUFFIXES = { parents:[2,4,5,7,8,15], partner:[1,2,3,6,8,9,10,11,14,15], group:[2,3,4,5,8,13] };
+      Object.keys(WECHAT_PARENTS_BY_ROLE).forEach((role)=>{
+        for(const [chat,indexes] of Object.entries(NORMAL_ONLY_ROLE_WC_SUFFIXES)){
+          const pools={parents:WECHAT_PARENTS_BY_ROLE,partner:WECHAT_PARTNER_BY_ROLE,group:WECHAT_GROUP_BY_ROLE}[chat];
+          (pools[role]||[]).forEach((ev)=>{const suffix=Number((ev.id.match(/_(\d+)$/)||[])[1]);if(indexes.includes(suffix))ev.normalOnly=true;});
+        }
+      });
+
+
       // ============================================================
       // 4. STATE & LOCALSTORAGE CACHE
       // ============================================================
@@ -3286,7 +3660,7 @@
         if (!state || state.gameOver) return;
         try {
           const payload = {
-            version: 3,
+            version: 4,
             savedAt: new Date().toLocaleString('zh-CN', { hour12: false }),
             identityId: state.identity.id,
             dateIso: state.date.toISOString(),
@@ -3304,7 +3678,10 @@
           const raw = localStorage.getItem(SAVE_KEY);
           if (!raw) return null;
           const parsed = JSON.parse(raw);
-          if (!parsed || !parsed.identityId || !parsed.stateData) return null;
+          if (!parsed || !parsed.identityId || !parsed.stateData || typeof parsed.stateData !== 'object') return null;
+          if (![3,4].includes(parsed.version || 3)) return null;
+          if (!Number.isFinite(Number(parsed.stateData.day)) || Number(parsed.stateData.day) < 1) return null;
+          if (!parsed.dateIso || !Number.isFinite(Date.parse(parsed.dateIso))) return null;
           return parsed;
         } catch (e) { return null; }
       }
@@ -3661,21 +4038,19 @@
         shuffledPlatforms.forEach((plat) => {
           const sym = candidates.length > 0 ? candidates[Math.floor(Math.random() * candidates.length)] : '比特币';
           const inst = state.market[sym];
-          const cred = state.mediaCred[plat.id] || plat.initCred;
-
+          const cred = isAbsoluteTrustMode() ? 1 : (state.mediaCred[plat.id] || plat.initCred);
           const realDir = inst.delistWarning ? -1 : (Math.random() < 0.5 ? 1 : -1);
-          const isTruthful = Math.random() < cred;
-          const claimedDir = isTruthful ? realDir : -realDir;
-
+          const sampledClaimedDir = Math.random() < cred ? realDir : -realDir;
+          const claimedDir = isAbsoluteTrustMode() ? realDir : sampledClaimedDir;
           inst.bias += realDir * inst.vol * 0.16;
-
-          const tplPool = PLATFORM_HEADLINES[plat.id][claimedDir > 0 ? 'up' : 'down'];
-          const text = tplPool[Math.floor(Math.random() * tplPool.length)](sym);
-
           const isHold = Math.random() < 0.18;
-          const recAction = isHold ? 'HOLD' : (claimedDir > 0 ? 'LONG' : 'SHORT');
           const holdText = `${sym} 目前多空博弈白热化、上下插针频繁，建议管住手先观望吃瓜！`;
-          const finalText = isHold ? holdText : text;
+          const headlineFor = (dir) => { const pool=PLATFORM_HEADLINES[plat.id][dir>0?'up':'down']; return pool[Math.floor(Math.random()*pool.length)](sym); };
+          const truthfulText = isHold ? holdText : headlineFor(realDir);
+          const reportedText = isHold ? holdText : (sampledClaimedDir===realDir ? truthfulText : headlineFor(sampledClaimedDir));
+          const finalText = isAbsoluteTrustMode() ? truthfulText : reportedText;
+          const visibleDir = isHold ? 0 : claimedDir;
+          const recAction = isHold ? 'HOLD' : (visibleDir > 0 ? 'LONG' : 'SHORT');
 
           pickedNews.push({
             platformId: plat.id,
@@ -3683,9 +4058,13 @@
             badge: plat.badge,
             badgeColor: plat.color,
             symbol: sym,
-            claimedDir: isHold ? 0 : claimedDir,
+            claimedDir: visibleDir,
+            reportedDir: isHold ? 0 : sampledClaimedDir,
             recAction,
             realDir,
+            isHold,
+            truthfulText,
+            reportedText,
             startPrice: inst.price,
             text: finalText
           });
@@ -3699,6 +4078,8 @@
           badgeColor: n.badgeColor,
           symbol: n.symbol,
           recAction: n.recAction,
+          realDir: n.realDir, reportedDir: n.reportedDir, isHold: n.isHold,
+          truthfulText: n.truthfulText, reportedText: n.reportedText,
           text: n.text
         }));
 
@@ -3720,7 +4101,7 @@
 
         // Rotation / delisting summary
         const rotBox = document.getElementById('morning-rotation-box');
-        const warnings = state.activeSymbols
+        const warnings = isExpertMode() ? [] : state.activeSymbols
           .map((s) => state.market[s])
           .filter((m) => m && m.delistWarning && !m.delisted)
           .map((m) => `${m.symbol}(连跌${m.downDaysStreak}天)`);
@@ -3751,7 +4132,7 @@
       }
 
       function evaluateMediaCredibilityAtEOD() {
-        if (!state.morningNews || state.morningNews.length === 0) return;
+        if (isAbsoluteTrustMode() || !state.morningNews || state.morningNews.length === 0) return;
         state.morningNews.forEach((n) => {
           const inst = state.market[n.symbol];
           if (!inst) return;
@@ -3769,11 +4150,10 @@
         if (!candidates.length) return;
         const sym = candidates[Math.floor(Math.random() * candidates.length)];
         const inst = state.market[sym];
-        const cred = state.mediaCred[plat.id] || plat.initCred;
-
+        const cred = isAbsoluteTrustMode() ? 1 : (state.mediaCred[plat.id] || plat.initCred);
         const actualDir = inst.bias >= 0 ? 1 : -1;
-        const isTruth = Math.random() < cred;
-        const dir = isTruth ? actualDir : -actualDir;
+        const sampledDir = Math.random() < cred ? actualDir : -actualDir;
+        const dir = isAbsoluteTrustMode() ? actualDir : sampledDir;
 
         const rtUp = [
           `${sym} 盘中突现神秘大单扫货，空头连夜买站票跑路中！`,
@@ -3792,9 +4172,11 @@
           `${sym} 方向极其模糊，大V们都吵翻了，建议管住双手先看戏！`,
           `盘口警告：${sym} 流动性忽大忽小，高倍杠杆此时进场纯属送人头，建议观望！`
         ];
-        const msg = isHold
-          ? rtHold[Math.floor(Math.random() * rtHold.length)]
-          : (dir > 0 ? rtUp[Math.floor(Math.random() * rtUp.length)] : rtDown[Math.floor(Math.random() * rtDown.length)]);
+        const holdMsg = rtHold[Math.floor(Math.random() * rtHold.length)];
+        const headlineFor = (direction) => (direction > 0 ? rtUp : rtDown)[Math.floor(Math.random() * 3)];
+        const truthfulText = isHold ? holdMsg : headlineFor(actualDir);
+        const reportedText = isHold ? holdMsg : (sampledDir===actualDir ? truthfulText : headlineFor(sampledDir));
+        const msg = isAbsoluteTrustMode() ? truthfulText : reportedText;
 
         state.mediaLiveFeed.unshift({
           time: formatClock(state.minuteOfDay),
@@ -3803,6 +4185,8 @@
           badgeColor: plat.color,
           symbol: sym,
           recAction,
+          realDir: actualDir, reportedDir: isHold ? 0 : sampledDir, isHold,
+          truthfulText, reportedText,
           text: msg
         });
         if (state.mediaLiveFeed.length > 35) state.mediaLiveFeed.pop();
@@ -4173,6 +4557,8 @@
           if (!c || c.pendingEvent) return false;
           if (ev.fallenOnly && !state.fallenRoute) return false;
           if (ev.normalOnly && state.fallenRoute) return false;
+          const eventCopy = [ev.title, ...(ev.msgs || [])].join(' ');
+          if (isExpertMode() && (ev.proHint || /退市预警|即将退市|必退市|退市审查|退市底稿|退市风声/.test(eventCopy))) return false;
           if (ev.excludeRoles && ev.excludeRoles.includes(rid)) return false;
           if (ev.once && (state.uniqueEventsTriggered || []).includes(ev.id)) return false;
           if (ev.trigger === 'borrow' && !(state.wcContext && state.wcContext.borrowUntil >= state.day)) return false;
@@ -4640,9 +5026,11 @@
         inst.bias -= 0.0025;
         const delistDay = state.day + 2;
         queueChain('execute_delisting', delistDay, { symbol, reason }, `${symbol} 正在接受退市审查（第${delistDay}天裁决）`);
-        AudioFX.alarm();
-        document.getElementById('ui-news-ticker').textContent = `⚠️ 退市预警：${symbol} — ${reason}`;
-        addDiary(`【退市预警】${symbol} 被列入退市观察名单：${reason}`, 'danger');
+        if (!isExpertMode()) {
+          AudioFX.alarm();
+          document.getElementById('ui-news-ticker').textContent = `⚠️ 退市预警：${symbol} — ${reason}`;
+          addDiary(`【退市预警】${symbol} 被列入退市观察名单：${reason}`, 'danger');
+        }
         renderAll();
       }
 
@@ -5156,6 +5544,7 @@
           const stepPct = refP > 0 ? ((inst.price - refP) / refP) * 100 : 0;
           if (Math.abs(stepPct) >= 1.5) {
             p.lastAlertPrice = inst.price;
+            if (isExpertMode()) { /* price remains live; omit alert, mood swing and diary hint */ } else {
             const favorable = (p.side === 'LONG' && stepPct > 0) || (p.side === 'SHORT' && stepPct < 0);
             const moveWord = stepPct > 0 ? `突然暴涨 +${stepPct.toFixed(2)}%` : `突然暴跌 ${stepPct.toFixed(2)}%`;
             if (favorable) {
@@ -5169,13 +5558,14 @@
               toast(`⚡ 持仓警报！${p.symbol} ${moveWord}，逆向重挫！心情(精神) -6`, 'error');
               addDiary(`【持仓急动】${p.symbol} ${moveWord}，方向做反心如刀绞（精神 -6）。`, 'danger');
             }
+            }
           }
 
           // 2. Profit-to-Loss (即将亏损/利润回吐) alert
           if (roiPct >= 10) {
             p.wasProfitable = true;
             p.profitLossWarned = false;
-          } else if (p.wasProfitable && roiPct <= 3 && !p.profitLossWarned) {
+          } else if (!isExpertMode() && p.wasProfitable && roiPct <= 3 && !p.profitLossWarned) {
             p.profitLossWarned = true;
             applyAttrs({ sanity: -2 });
             AudioFX.alarm();
@@ -5185,7 +5575,7 @@
           // 3. Approaching Liquidation Line (接近强平线) alert
           const liqPrice = getPositionLiqPrice(p);
           const stopOutPct = state.vip500xToday ? -85 : -70;
-          if (roiPct <= stopOutPct * 0.72 && !p.nearLiqAlerted) {
+          if (!isExpertMode() && roiPct <= stopOutPct * 0.72 && !p.nearLiqAlerted) {
             p.nearLiqAlerted = true;
             applyAttrs({ sanity: -4 });
             AudioFX.alarm();
@@ -5221,7 +5611,7 @@
       // 10. SIMULATION TICK & EVENT DISPATCH
       // ============================================================
       function isAnyModalOpen() {
-        const ids = ['modal-intro', 'modal-codex', 'modal-morning', 'modal-calendar', 'modal-wechat', 'modal-event', 'modal-eod', 'modal-finance', 'modal-gameover'];
+        const ids = ['modal-intro', 'modal-codex', 'modal-morning', 'modal-calendar', 'modal-wechat', 'modal-event', 'modal-eod', 'modal-finance', 'modal-settings', 'modal-gameover'];
         return ids.some((id) => {
           const el = document.getElementById(id);
           return el && !el.classList.contains('hidden');
@@ -5352,7 +5742,7 @@
 
         const m = getAccountMetrics();
         if (m.equity > state.peakEquity) state.peakEquity = m.equity;
-        if (m.marginLevel <= 80 && m.marginLevel > 30 && state.minuteOfDay % 20 === 0) AudioFX.alarm();
+        if (!isExpertMode() && m.marginLevel <= 80 && m.marginLevel > 30 && state.minuteOfDay % 20 === 0) AudioFX.alarm();
 
         if (tickCounter % 15 === 0) saveGameToCache(true);
 
@@ -5362,6 +5752,23 @@
         }
 
         renderLiveUI();
+      }
+
+      function isRouteEventAllowed(ev) {
+        if (!ev) return false;
+        if (isExpertMode() && ev.proHint) return false;
+        if (state.fallenRoute && ev.normalOnly) return false;
+        if (!state.fallenRoute && ev.fallenOnly) return false;
+        return true;
+      }
+
+      function pickEligibleOpportunity() {
+        if (!state.uniqueEventsTriggered) state.uniqueEventsTriggered = [];
+        const pool = OPPORTUNITY_EVENTS.filter((ev) => isRouteEventAllowed(ev) && (!ev.once || !state.uniqueEventsTriggered.includes(ev.id)));
+        if (!pool.length) return null;
+        const ev = pool[Math.floor(Math.random() * pool.length)];
+        if (ev.once) state.uniqueEventsTriggered.push(ev.id);
+        return ev;
       }
 
       function checkScheduledSlots() {
@@ -5379,16 +5786,18 @@
               if (state.gameOver) return true;
               // 18% chance for a pure GOOD 【机遇事件】 during daily actions!
               if (Math.random() < 0.18) {
-                const opp = OPPORTUNITY_EVENTS[Math.floor(Math.random() * OPPORTUNITY_EVENTS.length)];
-                showEventModal({
-                  badge: '✨ 机遇事件 · 好运降临',
-                  badgeStyle: 'bg-emerald-500/25 text-emerald-200 border-emerald-400',
-                  borderStyle: 'border-emerald-500/70',
-                  title: opp.title, desc: opp.desc, choices: opp.choices
-                });
-                return true;
+                const opp = pickEligibleOpportunity();
+                if (opp) {
+                  showEventModal({
+                    badge: '✨ 机遇事件 · 好运降临',
+                    badgeStyle: 'bg-emerald-500/25 text-emerald-200 border-emerald-400',
+                    borderStyle: 'border-emerald-500/70',
+                    title: opp.title, desc: opp.desc, choices: opp.choices
+                  });
+                  return true;
+                }
               }
-              const pool = ACTION_SURPRISES[act.category];
+              const pool = (ACTION_SURPRISES[act.category] || []).filter(isRouteEventAllowed);
               if (pool && pool.length > 0 && Math.random() < 0.22) {
                 const ev = pool[Math.floor(Math.random() * pool.length)];
                 showEventModal({
@@ -5406,7 +5815,8 @@
       }
 
       function triggerForcedIdentityEvent() {
-        const pool = FORCED_IDENTITY_EVENTS[state.identity.id] || [];
+        const pool = (FORCED_IDENTITY_EVENTS[state.identity.id] || []).filter(isRouteEventAllowed);
+        if (!pool.length) return false;
         const remaining = pool.filter((e) => !state.forcedEventsDone.includes(e.id));
         const pickPool = remaining.length > 0 ? remaining : pool;
         if (!pickPool.length) return false;
@@ -5479,7 +5889,7 @@
         const r = Math.random();
 
         // 1. 35% chance: Role-specific ONE-TIME 【突发事件】(长期影响，绝对不重复!)
-        const roleEmgs = (EMERGENCIES_BY_IDENTITY[state.identity.id] || []).filter((e) => !state.uniqueEventsTriggered.includes(e.id));
+        const roleEmgs = (EMERGENCIES_BY_IDENTITY[state.identity.id] || []).filter((e) => isRouteEventAllowed(e) && (!e.once || !state.uniqueEventsTriggered.includes(e.id)));
         if (r < 0.35 && roleEmgs.length > 0) {
           const ev = roleEmgs[Math.floor(Math.random() * roleEmgs.length)];
           if (ev.once) state.uniqueEventsTriggered.push(ev.id);
@@ -5493,7 +5903,7 @@
         }
 
         // 2. 30% chance: 【抉择事件】(两条路无绝对对错，影响后续路线!)
-        const availDils = DILEMMA_EVENTS.filter((e) => !state.uniqueEventsTriggered.includes(e.id));
+        const availDils = DILEMMA_EVENTS.filter((e) => isRouteEventAllowed(e) && (!e.once || !state.uniqueEventsTriggered.includes(e.id)));
         if (r < 0.65 && availDils.length > 0) {
           const ev = availDils[Math.floor(Math.random() * availDils.length)];
           if (ev.once) state.uniqueEventsTriggered.push(ev.id);
@@ -5508,14 +5918,16 @@
 
         // 3. 15% chance: 【机遇事件】
         if (r < 0.80) {
-          const opp = OPPORTUNITY_EVENTS[Math.floor(Math.random() * OPPORTUNITY_EVENTS.length)];
-          showEventModal({
-            badge: '✨ 机遇事件 · 好运降临',
-            badgeStyle: 'bg-emerald-500/25 text-emerald-200 border-emerald-400',
-            borderStyle: 'border-emerald-500/70',
-            title: opp.title, desc: opp.desc, choices: opp.choices
-          });
-          return;
+          const opp = pickEligibleOpportunity();
+          if (opp) {
+            showEventModal({
+              badge: '✨ 机遇事件 · 好运降临',
+              badgeStyle: 'bg-emerald-500/25 text-emerald-200 border-emerald-400',
+              borderStyle: 'border-emerald-500/70',
+              title: opp.title, desc: opp.desc, choices: opp.choices
+            });
+            return;
+          }
         }
 
         // 4. Role-specific Daily Life Event (Regular 15 or Fallen 15!) or General 20 Life Events
@@ -5551,8 +5963,15 @@
           }
         }
         const routeDailyCosts = state.fallenRoute ? DAILY_FORCED_COST_FALLEN : DAILY_FORCED_COST_NORMAL;
-        const lifePool = [...LIFE_EVENTS, ...routeDailyCosts];
-        const ev = lifePool[Math.floor(Math.random() * lifePool.length)];
+        const routeLifePool = [
+          ...LIFE_EVENTS.filter((life) => isRouteEventAllowed(life)),
+          ...(state.fallenRoute ? EXTRA_FALLEN_LIFE_EVENTS.filter(isRouteEventAllowed) : [])
+        ];
+        const lifePool = [...routeLifePool, ...routeDailyCosts];
+        const unseenLife = lifePool.filter((life) => !life.once || !state.uniqueEventsTriggered.includes(life.id));
+        const availableLife = unseenLife.length ? unseenLife : lifePool;
+        const ev = availableLife[Math.floor(Math.random() * availableLife.length)];
+        if (ev.once) state.uniqueEventsTriggered.push(ev.id);
         showEventModal({
           badge: '🚨 通用日常突发事件',
           badgeStyle: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
@@ -5566,7 +5985,7 @@
         if (!syms.length) return;
         const sym = syms[Math.floor(Math.random() * syms.length)];
         const dir = Math.random() < 0.5 ? 1 : -1;
-        state.forecast = { symbol: sym, dir, accurate: highAccuracy ? true : Math.random() < 0.72 };
+        state.forecast = { symbol: sym, dir, accurate: isAbsoluteTrustMode() || highAccuracy ? true : Math.random() < 0.72 };
         renderScheduleTab();
       }
 
@@ -5851,6 +6270,7 @@
         if (!state || state.fallenRoute) return;
         state.fallenRoute = true;
         state.corruption = 100;
+        BGM.start('fallen');
         AudioFX.delist();
         applyFallenTheme();
         const ev = FALLEN_AWAKENING_EVENTS[state.identity.id] || FALLEN_AWAKENING_EVENTS.student;
@@ -6301,6 +6721,7 @@
         if (!state || state.gameOver) return false;
         if (!state.uniqueEventsTriggered) state.uniqueEventsTriggered = [];
         for (const ev of CONDITIONAL_EVENTS) {
+          if (!isRouteEventAllowed(ev)) continue;
           if (ev.once && state.uniqueEventsTriggered.includes(ev.id)) continue;
           if (ev.cond(state)) {
             if (ev.once) state.uniqueEventsTriggered.push(ev.id);
@@ -6378,6 +6799,7 @@
         if (!cause) return false;
 
         state.gameOver = true;
+        BGM.stop();
         AudioFX.liquidate();
         clearGameCache();
 
@@ -6514,19 +6936,21 @@
           ctx.font = '10px "JetBrains Mono", monospace';
           ctx.fillText(`${p.side === 'LONG' ? '多' : '空'} ${p.leverage}x @${p.entryPrice.toFixed(inst.decimals)}`, 12, y + 2);
 
+          if (!isExpertMode()) {
           // Liquidation line (强平线)
-          const liqP = getPositionLiqPrice(p);
-          const liqY = Math.max(padT + 10, Math.min(padT + priceH - 10, toY(liqP)));
-          ctx.strokeStyle = '#f59e0b';
-          ctx.setLineDash([2, 2]);
-          ctx.lineWidth = 1.3;
-          ctx.beginPath(); ctx.moveTo(4, liqY); ctx.lineTo(W - padR, liqY); ctx.stroke();
-          ctx.setLineDash([]);
-          ctx.fillStyle = '#78350f';
-          ctx.fillRect(W - padR - 134, liqY - 9, 130, 16);
-          ctx.fillStyle = '#fde68a';
-          ctx.font = 'bold 10px "JetBrains Mono", monospace';
-          ctx.fillText(`☠️强平 ${liqP.toFixed(inst.decimals)}`, W - padR - 130, liqY + 2);
+            const liqP = getPositionLiqPrice(p);
+            const liqY = Math.max(padT + 10, Math.min(padT + priceH - 10, toY(liqP)));
+            ctx.strokeStyle = '#f59e0b';
+            ctx.setLineDash([2, 2]);
+            ctx.lineWidth = 1.3;
+            ctx.beginPath(); ctx.moveTo(4, liqY); ctx.lineTo(W - padR, liqY); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#78350f';
+            ctx.fillRect(W - padR - 134, liqY - 9, 130, 16);
+            ctx.fillStyle = '#fde68a';
+            ctx.font = 'bold 10px "JetBrains Mono", monospace';
+            ctx.fillText(`☠️强平 ${liqP.toFixed(inst.decimals)}`, W - padR - 130, liqY + 2);
+          }
         });
 
         const curY = toY(inst.price);
@@ -6561,7 +6985,7 @@
         ctx.fillStyle = '#38bdf8';
         ctx.fillText('MA15', 42, H - 8);
         ctx.fillStyle = '#64748b';
-        ctx.fillText(inst.delistable ? '30m K线 · ⚠️ 轮换股市(连跌将退市)' : '30m K线 · 实盘模拟引擎', 82, H - 8);
+        ctx.fillText(!isExpertMode() && inst.delistable ? '30m K线 · ⚠️ 轮换股市(连跌将退市)' : '30m K线 · 实盘模拟引擎', 82, H - 8);
 
         ctx.restore();
       }
@@ -6790,19 +7214,20 @@
         }).join('');
 
         const fb = document.getElementById('forecast-banner');
-        if (state.forecast) {
+        if (state.forecast && !isExpertMode()) {
           fb.classList.remove('hidden');
           fb.innerHTML = `🔮 <strong>研报/内幕线索：</strong> 明日 <strong>${state.forecast.symbol}</strong> 大概率呈现 <strong class="${state.forecast.dir > 0 ? 'text-emerald-400' : 'text-rose-400'}">${state.forecast.dir > 0 ? '看涨拉升 📈' : '看跌跳水 📉'}</strong> 趋势！`;
         } else fb.classList.add('hidden');
 
         const chainCountBadge = document.getElementById('tab-chain-count');
         const chainBox = document.getElementById('active-chains-box');
-        if (state.scheduledChains.length > 0) {
-          chainCountBadge.textContent = state.scheduledChains.length;
+        const visibleChains = state.scheduledChains.filter((c) => !isExpertMode() || c.chainId !== 'execute_delisting');
+        if (visibleChains.length > 0) {
+          chainCountBadge.textContent = visibleChains.length;
           chainCountBadge.classList.remove('hidden');
           chainBox.classList.remove('hidden');
-          chainBox.innerHTML = `<div class="font-bold mb-1">🔗 正在发酵的后续事件链 (${state.scheduledChains.length})：</div>` +
-            state.scheduledChains.map((c) => `<div>• <strong>第 ${c.triggerDay} 天左右：</strong>${c.label}</div>`).join('');
+          chainBox.innerHTML = `<div class="font-bold mb-1">🔗 正在发酵的后续事件链 (${visibleChains.length})：</div>` +
+            visibleChains.map((c) => `<div>• <strong>第 ${c.triggerDay} 天左右：</strong>${c.label}</div>`).join('');
         } else {
           chainCountBadge.classList.add('hidden');
           chainBox.classList.add('hidden');
@@ -6810,12 +7235,14 @@
       }
 
       function getRecActionBadge(recAction) {
+        if (isExpertMode()) return '';
         if (recAction === 'LONG') return '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0">🟢 推荐做多</span>';
         if (recAction === 'SHORT') return '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 shrink-0">🔴 推荐做空</span>';
         return '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-700/60 text-slate-200 border border-slate-600 shrink-0">⚪ 推荐观望</span>';
       }
 
       function getStockTrendStatus(inst) {
+        if (isExpertMode() && inst && !inst.delisted) return { label: '', cls: 'hidden' };
         if (!inst) return { label: '〰️ 平稳波动', cls: 'bg-slate-800 text-slate-300' };
         if (inst.delisted) return { label: '☠️ 已退市', cls: 'bg-rose-900/50 text-rose-300' };
         const recent = inst.candles.slice(-3);
@@ -6922,7 +7349,7 @@
         `;
         document.getElementById('ui-attributes').innerHTML = ATTR_META.map((a) => {
           const val = state.attrs[a.key];
-          const danger = val <= 25;
+          const danger = val <= 25 && !isExpertMode();
           return `
             <div class="bg-slate-900/90 border ${danger ? 'danger-pulse' : 'border-slate-800'} rounded-lg px-2 py-1">
               <div class="flex items-center justify-between text-[10px] mb-1">
@@ -6947,14 +7374,14 @@
         if (m.usedMargin === 0) { mlEl.textContent = '∞'; mlEl.className = 'font-mono-num font-bold text-emerald-400 text-sm'; mlBox.classList.remove('danger-pulse'); }
         else {
           mlEl.textContent = `${m.marginLevel.toFixed(1)}%`;
-          if (m.marginLevel <= 80) { mlEl.className = 'font-mono-num font-bold text-rose-400 text-sm'; mlBox.classList.add('danger-pulse'); }
+          if (m.marginLevel <= 80 && !isExpertMode()) { mlEl.className = 'font-mono-num font-bold text-rose-400 text-sm'; mlBox.classList.add('danger-pulse'); }
           else { mlEl.className = 'font-mono-num font-bold text-emerald-400 text-sm'; mlBox.classList.remove('danger-pulse'); }
         }
 
         const debtPct = Math.min(100, (state.debt / state.maxDebt) * 100);
         document.getElementById('ui-debt-pct').textContent = `${debtPct.toFixed(0)}%`;
         document.getElementById('ui-debt').textContent = `$${state.debt.toFixed(0)} / $${(state.maxDebt / 1000).toFixed(0)}k`;
-        document.getElementById('ui-debt-box').classList.toggle('danger-pulse', debtPct >= 75);
+        document.getElementById('ui-debt-box').classList.toggle('danger-pulse', debtPct >= 75 && !isExpertMode());
 
         // 10 Active Instruments (5 Core + 5 Rotating Stocks)
         const tabsEl = document.getElementById('instrument-tabs');
@@ -6974,7 +7401,7 @@
           let extraCls = sel ? 'bg-indigo-950/60 border-indigo-400 shadow-md ring-1 ring-indigo-400' : 'panel hover:border-slate-600';
 
           if (inst.delisted) { statusTag = '☠️ 已退市'; extraCls = sel ? 'bg-rose-950/50 border-rose-500 opacity-85' : 'bg-slate-950/70 border-rose-900/60 opacity-60'; }
-          else if (inst.delistWarning) { statusTag = `⚠️ 退市预警`; extraCls = `${sel ? 'bg-amber-950/40' : 'panel'} warn-pulse`; }
+          else if (inst.delistWarning && !isExpertMode()) { statusTag = `⚠️ 退市预警`; extraCls = `${sel ? 'bg-amber-950/40' : 'panel'} warn-pulse`; }
           else if (isHeld) { extraCls = `${sel ? 'ring-2 ring-cyan-300' : ''} held-glow`; }
           else if (!open) extraCls += ' opacity-65';
 
@@ -6985,7 +7412,7 @@
                 <span class="font-mono-num font-semibold shrink-0 ${inst.delisted ? 'text-rose-400' : (chg >= 0 ? upText : downText)}">${inst.delisted ? '归零' : `${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%`}</span>
               </div>
               <div class="flex items-center justify-between gap-1">
-                <span class="text-[10px] truncate ${isHeld ? 'text-cyan-300 font-bold' : (inst.delisted ? 'text-rose-300 font-bold' : (inst.delistWarning ? 'text-amber-300 font-bold' : 'text-slate-400'))}">${isHeld ? trend.label : statusTag}</span>
+                <span class="text-[10px] truncate ${isHeld ? 'text-cyan-300 font-bold' : (inst.delisted ? 'text-rose-300 font-bold' : (inst.delistWarning && !isExpertMode() ? 'text-amber-300 font-bold' : 'text-slate-400'))}">${isExpertMode() && !inst.delisted ? (open ? inst.name : '休市中') : (isHeld ? trend.label : statusTag)}</span>
                 <span class="font-mono-num text-[11px] font-bold text-slate-100">${inst.price.toFixed(inst.decimals)}</span>
               </div>
             </button>
@@ -7014,7 +7441,7 @@
         document.getElementById('chart-closed-pill').classList.toggle('hidden', curOpen || curInst.delisted);
         document.getElementById('chart-delist-pill').classList.toggle('hidden', !curInst.delisted);
         const streakEl = document.getElementById('chart-streak-pill');
-        if (curInst.delistable && !curInst.delisted && curInst.downDaysStreak > 0) {
+        if (!isExpertMode() && curInst.delistable && !curInst.delisted && curInst.downDaysStreak > 0) {
           streakEl.textContent = `连跌 ${curInst.downDaysStreak} 天`;
           streakEl.classList.remove('hidden');
         } else streakEl.classList.add('hidden');
@@ -7024,7 +7451,7 @@
         document.getElementById('chart-low').textContent = curInst.dayLow.toFixed(curInst.decimals);
 
         const sentBox = document.getElementById('chart-sentiment-box');
-        if (state.focusBuffToday && !curInst.delisted) {
+        if (state.focusBuffToday && !curInst.delisted && !isExpertMode()) {
           sentBox.classList.remove('hidden');
           sentBox.textContent = `盯盘洞察: ${curInst.delistWarning ? '⚠️ 退市抛压极重' : (curInst.bias > 0.0002 ? '多头动能占优 ↑' : (curInst.bias < -0.0002 ? '空头动能占优 ↓' : '多空震荡 ↔'))}`;
         } else sentBox.classList.add('hidden');
@@ -7040,7 +7467,7 @@
         document.getElementById('tab-pos-count').textContent = state.positions.length;
         const posEl = document.getElementById('positions-list');
         if (state.positions.length === 0) {
-          posEl.innerHTML = `<div class="text-center text-slate-500 py-8">当前空仓。可交易外汇、黄金或高危轮换股市（连跌股票会触发退市）。</div>`;
+          posEl.innerHTML = `<div class="text-center text-slate-500 py-8">${isExpertMode() ? '当前空仓。可交易外汇、黄金或轮换股市。' : '当前空仓。可交易外汇、黄金或高危轮换股市（连跌股票会触发退市）。'}</div>`;
         } else {
           posEl.innerHTML = state.positions.map((p) => {
             const pnl = calcPositionPnL(p);
@@ -7048,12 +7475,12 @@
             const pInst = state.market[p.symbol];
             const pOpen = isSymbolOpen(p.symbol);
             return `
-              <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-900/90 border ${pInst.delistWarning ? 'border-amber-500/70' : 'border-slate-800'}">
+              <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-900/90 border ${pInst.delistWarning && !isExpertMode() ? 'border-amber-500/70' : 'border-slate-800'}">
                 <div class="flex items-center gap-2">
                   <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${p.side === 'LONG' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${p.side === 'LONG' ? '多' : '空'} ${p.leverage}x</span>
                   <div>
-                    <div class="font-mono-num font-bold text-white">${p.symbol} ${pInst.delistWarning ? '<span class="text-amber-400 text-[10px]">⚠️退市预警</span>' : ''} <span class="text-[11px] font-normal text-slate-400">保证金 $${p.margin.toFixed(0)}</span></div>
-                    <div class="text-[11px] font-mono-num text-slate-400">开仓 ${p.entryPrice.toFixed(pInst.decimals)} → 现价 ${pInst.price.toFixed(pInst.decimals)} · <span class="text-amber-300 font-semibold">强平线 ${getPositionLiqPrice(p).toFixed(pInst.decimals)}</span></div>
+                    <div class="font-mono-num font-bold text-white">${p.symbol} ${pInst.delistWarning && !isExpertMode() ? '<span class="text-amber-400 text-[10px]">⚠️退市预警</span>' : ''} <span class="text-[11px] font-normal text-slate-400">保证金 $${p.margin.toFixed(0)}</span></div>
+                    <div class="text-[11px] font-mono-num text-slate-400">开仓 ${p.entryPrice.toFixed(pInst.decimals)} → 现价 ${pInst.price.toFixed(pInst.decimals)}${isExpertMode() ? '' : ` · <span class="text-amber-300 font-semibold">强平线 ${getPositionLiqPrice(p).toFixed(pInst.decimals)}</span>`}</div>
                   </div>
                 </div>
                 <div class="flex items-center gap-3">
@@ -7076,6 +7503,7 @@
         if (trendBadgeEl) {
           trendBadgeEl.textContent = curTrend.label;
           trendBadgeEl.className = `text-[10px] font-bold px-2 py-0.5 rounded ${curTrend.cls}`;
+          trendBadgeEl.classList.toggle('hidden', isExpertMode());
         }
         renderSymbolRelatedNews();
         drawKlineChart();
@@ -7131,6 +7559,7 @@
         document.getElementById('game-screen').classList.remove('hidden');
         AudioFX.init();
         applyFallenTheme();
+        BGM.start(state.fallenRoute ? 'fallen' : 'normal');
         renderLeverageButtons();
         renderAll();
         restartTickLoop();
@@ -7265,6 +7694,10 @@
           const rEmg = EMERGENCIES_BY_IDENTITY[id.id] || [];
           const pChain = ROLE_PAY_CHAIN_3[id.id];
           const bTree = ROLE_BRANCH_CHAIN[id.id];
+          const eventChoiceSummary = (ev) => (ev.choices || []).map((ch,i) => `${i+1}. ${Array.isArray(ch) ? ch[0] : ch.text}`).join('<br>') || '无分支选项';
+          const eventRouteSummary = (ev) => ev.fallenOnly ? '仅堕落线' : (ev.normalOnly ? '仅正常线' : '两线可触发');
+          const eventImpactSummary = (ev) => Object.entries(ev.impacts || {}).map(([sym,pct])=>`${sym} ${pct>0?'+':''}${(pct*100).toFixed(1)}%`).join('、');
+          const codexEventCard = (ev, tint='text-slate-400') => `<div class="p-2 rounded bg-slate-950/70 border border-slate-800"><strong class="text-white">${ev.title}</strong><div class="text-[10px] text-slate-400 mt-0.5">${ev.desc || ''}</div>${ev.impacts ? `<div class="text-[10px] text-rose-200">市场影响：${eventImpactSummary(ev)}</div>` : ''}<div class="text-[9px] text-cyan-300 mt-0.5">${ev.badge || eventRouteSummary(ev)}${ev.once ? ' · 仅一次' : ''}</div><div class="text-[10px] ${tint} mt-1">选项与后果：<br>${eventChoiceSummary(ev)}</div></div>`;
           const chainEffectLabels = { cash:'现金', corr:'堕落', health:'健康', sanity:'精神', credit:'信用', bond:'人际', dignity:'尊严' };
           const describeChainEffect = (eff) => Object.entries(eff || {}).map(([k,v]) => `${chainEffectLabels[k] || k} ${v > 0 ? '+' : ''}${k === 'cash' ? '$' : ''}${v}`).join('、') || '无数值变化';
           body.innerHTML = `
@@ -7310,7 +7743,7 @@
             <div class="p-4 rounded-xl bg-slate-900/90 border border-amber-800/50 space-y-2">
               <div class="text-sm font-extrabold text-amber-300">🎲 通用日常突发生活事件库 (${LIFE_EVENTS.length + DAILY_FORCED_COST_NORMAL.length}个，含固定支出)</div>
               <div class="grid grid-cols-1 md:grid-cols-4 gap-2">
-                ${[...LIFE_EVENTS, ...DAILY_FORCED_COST_NORMAL].map((e, i) => `<div class="p-2 rounded bg-slate-950/70 border border-slate-800"><strong class="text-white">${i+1}. ${e.title}</strong><div class="text-[10px] text-slate-400 mt-0.5">${e.desc}</div><div class="text-[10px] text-amber-200/80 mt-1">${(e.choices || []).map((c) => c.text).join('<br>')}</div></div>`).join('')}
+                ${[...LIFE_EVENTS.filter((e) => !e.fallenOnly), ...DAILY_FORCED_COST_NORMAL].map((e, i) => `<div class="p-2 rounded bg-slate-950/70 border border-slate-800"><strong class="text-white">${i+1}. ${e.title}</strong><div class="text-[10px] text-slate-400 mt-0.5">${e.desc}</div><div class="text-[9px] text-cyan-300">${eventRouteSummary(e)}${e.once ? ' · 仅一次' : ''}</div><div class="text-[10px] text-amber-200/80 mt-1">${(e.choices || []).map((c) => c.text).join('<br>')}</div></div>`).join('')}
               </div>
             </div>
             <div class="p-4 rounded-xl bg-slate-900/90 border border-fuchsia-800/50 space-y-2">
@@ -7319,18 +7752,24 @@
                 ${DAILY_FORCED_COST_FALLEN.map((e,i) => `<div class="p-2 rounded bg-fuchsia-950/20 border border-fuchsia-900/50"><strong class="text-fuchsia-200">${i+1}. ${e.title}</strong><div class="text-[10px] text-slate-400 mt-0.5">${e.desc}</div><div class="text-[10px] text-rose-200/80 mt-1">${e.choices.map((c)=>c.text).join('<br>')}</div></div>`).join('')}
               </div>
             </div>
+            <div class="p-4 rounded-xl bg-slate-900/90 border border-fuchsia-800/50 space-y-2">
+              <div class="text-sm font-extrabold text-fuchsia-300">😈 通用堕落线路日常事件 (${EXTRA_FALLEN_LIFE_EVENTS.length}个 · 正常线不会出现)</div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-2">${EXTRA_FALLEN_LIFE_EVENTS.map((e,i)=>`<div class="p-2 rounded bg-fuchsia-950/20 border border-fuchsia-900/50"><strong class="text-fuchsia-200">${i+1}. ${e.title}</strong><div class="text-[10px] text-slate-400 mt-0.5">${e.desc}</div><div class="text-[9px] text-cyan-300">${eventRouteSummary(e)}${e.once?' · 仅一次':''}</div><div class="text-[10px] text-rose-200/90 mt-1">${e.choices.map(c=>c.text).join('<br>')}</div></div>`).join('')}</div>
+            </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div class="p-3 rounded-xl bg-slate-900/90 border border-rose-800/50 space-y-1.5">
                 <div class="font-bold text-rose-300">🚨 ${id.name} 唯一长期突发 (${rEmg.length})</div>
-                ${rEmg.map((e) => `<div class="p-2 rounded bg-slate-950/70 border border-slate-800"><strong class="text-white">${e.title}</strong><div class="text-[10px] text-slate-400">${e.desc}</div></div>`).join('')}
+                ${rEmg.map((e) => codexEventCard(e, 'text-rose-200/90')).join('')}
               </div>
               <div class="p-3 rounded-xl bg-slate-900/90 border border-purple-800/50 space-y-1.5">
                 <div class="font-bold text-purple-300">⚖️ 命运抉择事件 (${DILEMMA_EVENTS.length})</div>
-                ${DILEMMA_EVENTS.map((e) => `<div class="p-2 rounded bg-slate-950/70 border border-slate-800"><strong class="text-white">${e.title}</strong><div class="text-[10px] text-slate-400">${e.desc}</div></div>`).join('')}
+                ${DILEMMA_EVENTS.map((e) => codexEventCard(e, 'text-purple-200/90')).join('')}
               </div>
               <div class="p-3 rounded-xl bg-slate-900/90 border border-emerald-800/50 space-y-1.5">
-                <div class="font-bold text-emerald-300">✨ 机遇(${OPPORTUNITY_EVENTS.length}) & 条件(${CONDITIONAL_EVENTS.length})</div>
-                ${[...OPPORTUNITY_EVENTS, ...CONDITIONAL_EVENTS].map((e) => `<div class="p-2 rounded bg-slate-950/70 border border-slate-800"><strong class="text-white">${e.title}</strong></div>`).join('')}
+                <div class="font-bold text-emerald-300">✨ 机遇事件 (${OPPORTUNITY_EVENTS.length})</div>
+                ${OPPORTUNITY_EVENTS.map((e) => codexEventCard(e, 'text-emerald-200/90')).join('')}
+                <div class="font-bold text-cyan-300 mt-2">🎯 条件事件 (${CONDITIONAL_EVENTS.length})</div>
+                ${CONDITIONAL_EVENTS.map((e) => codexEventCard(e, 'text-cyan-200/90')).join('')}
               </div>
             </div>
             <div class="p-4 rounded-xl bg-slate-900/90 border border-sky-800/50 space-y-2">
@@ -7342,12 +7781,12 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div class="p-3 rounded-xl bg-slate-900/90 border border-rose-900/60 space-y-1.5">
                 <div class="font-bold text-rose-300">⚠️ ${id.name} 专属强制事件 (${(FORCED_IDENTITY_EVENTS[id.id] || []).length})</div>
-                ${(FORCED_IDENTITY_EVENTS[id.id] || []).map((e) => `<div class="p-2 rounded bg-slate-950/70 border border-slate-800"><strong class="text-white">${e.title}</strong><div class="text-[10px] text-slate-400">${e.desc}</div></div>`).join('')}
+                ${(FORCED_IDENTITY_EVENTS[id.id] || []).map((e) => codexEventCard(e, 'text-rose-200/90')).join('')}
               </div>
               <div class="p-3 rounded-xl bg-slate-900/90 border border-cyan-900/60 space-y-1.5">
                 <div class="font-bold text-cyan-300">🎲 行动奇遇 (${Object.values(ACTION_SURPRISES).reduce((n, arr) => n + arr.length, 0)}) & 市场突发新闻 (${MARKET_EVENTS.length})</div>
-                ${Object.values(ACTION_SURPRISES).flat().map((e) => `<div class="p-2 rounded bg-slate-950/70 border border-slate-800"><strong class="text-white">${e.title}</strong></div>`).join('')}
-                ${MARKET_EVENTS.map((e) => `<div class="p-2 rounded bg-slate-950/70 border border-slate-800"><strong class="text-white">${e.title}</strong></div>`).join('')}
+                ${Object.values(ACTION_SURPRISES).flat().map((e) => codexEventCard(e, 'text-cyan-200/90')).join('')}
+                ${MARKET_EVENTS.map((e) => codexEventCard(e, 'text-rose-200/90')).join('')}
               </div>
             </div>
           `;
@@ -7473,17 +7912,32 @@
         const saved = loadGameFromCache();
         if (!saved) { toast('未找到有效存档', 'error'); return; }
         const identity = IDENTITIES.find((x) => x.id === saved.identityId) || IDENTITIES[0];
+        const defaults = createInitialState(identity);
+        const loaded = saved.stateData;
         state = {
-          ...saved.stateData,
+          ...defaults,
+          ...loaded,
           identity,
           date: new Date(saved.dateIso),
-          userPaused: Boolean(saved.stateData.userPaused)
+          attrs: { ...defaults.attrs, ...(loaded.attrs || {}) },
+          romance: { ...defaults.romance, ...(loaded.romance || {}) },
+          mediaCred: { ...defaults.mediaCred, ...(loaded.mediaCred || {}) },
+          wechat: loaded.wechat ? { ...defaults.wechat, ...loaded.wechat, chats: { ...defaults.wechat.chats, ...(loaded.wechat.chats || {}) } } : defaults.wechat,
+          wcFlags: { ...(loaded.wcFlags || {}) },
+          wcContext: { borrowUntil: 0, skillUntil: 0, ...(loaded.wcContext || {}) },
+          uniqueEventsTriggered: Array.isArray(loaded.uniqueEventsTriggered) ? loaded.uniqueEventsTriggered : [],
+          forcedEventsDone: Array.isArray(loaded.forcedEventsDone) ? loaded.forcedEventsDone : [],
+          scheduledChains: Array.isArray(loaded.scheduledChains) ? loaded.scheduledChains : [],
+          positions: Array.isArray(loaded.positions) ? loaded.positions : [],
+          history: Array.isArray(loaded.history) ? loaded.history : [],
+          userPaused: Boolean(loaded.userPaused)
         };
         toast(`已读取【${identity.name}】第 ${state.day} 天存档！`, 'success');
         enterTerminal(false);
       }
 
       function bindGlobalEvents() {
+        bindSettingsControls();
         document.getElementById('btn-start-game').addEventListener('click', startGame);
         document.getElementById('btn-open-codex').addEventListener('click', () => {
           renderCodexModal();
@@ -7563,13 +8017,19 @@
         document.getElementById('btn-continue-endless').addEventListener('click', () => {
           if (!state) return;
           state.endlessMode = true;
+          state.gameOver = false;
+          state.userPaused = false;
           stopEndingAnimation();
           document.getElementById('modal-gameover').classList.add('hidden');
           document.getElementById('btn-continue-endless').classList.add('hidden');
+          BGM.start(state.fallenRoute ? 'fallen' : 'normal');
           toast('已进入无尽交易模式，继续冲击财富巅峰！', 'success');
+          restartTickLoop();
+          saveGameToCache(true);
           renderAll();
         });
         document.getElementById('btn-play-again').addEventListener('click', () => {
+          BGM.stop();
           stopEndingAnimation();
           if (tickTimer) clearInterval(tickTimer);
           document.getElementById('modal-gameover').classList.add('hidden');
@@ -7580,6 +8040,8 @@
         });
         document.getElementById('btn-restart-top').addEventListener('click', () => {
           saveGameToCache(true);
+          BGM.stop();
+          state = null;
           if (tickTimer) clearInterval(tickTimer);
           document.getElementById('game-screen').classList.add('hidden');
           document.getElementById('start-screen').classList.remove('hidden');
@@ -7706,10 +8168,7 @@
           saveGameToCache(true);
           renderLiveUI();
         });
-        document.getElementById('btn-toggle-sound').addEventListener('click', (e) => {
-          AudioFX.muted = !AudioFX.muted;
-          e.target.textContent = AudioFX.muted ? '🔇' : '🔊';
-        });
+        document.getElementById('btn-toggle-sound').addEventListener('click', () => updateGameSetting('soundEnabled', !GAME_SETTINGS.soundEnabled));
 
         window.addEventListener('resize', () => { if (state && !state.gameOver) drawKlineChart(); });
       }
@@ -7717,6 +8176,7 @@
       window.onload = function () {
         renderStartScreen();
         bindGlobalEvents();
+        applyGameSettings(false);
       };
     })();
   </script>
