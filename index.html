@@ -715,7 +715,7 @@
   <div id="modal-shop" class="hidden fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
     <div class="panel rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden border border-cyan-500/40 shadow-2xl my-auto">
       <div class="flex items-center justify-between gap-3 px-5 py-3 bg-[#0f172a] border-b border-slate-800">
-        <div><h3 class="text-base sm:text-lg font-extrabold text-white">🛍️ 贵重资产商城</h3><p class="text-[11px] text-slate-400">商城三类资产 · 每日统一浮动 · 买入次日可转售（成交价含 8% 手续费）</p></div>
+        <div><h3 class="text-base sm:text-lg font-extrabold text-white">🛍️ 贵重资产商城</h3><p class="text-[11px] text-slate-400">三大品类 × 各三档 · 品类独立日波动 · 买入次日可转售（成交价含 8% 手续费）</p></div>
         <button id="btn-close-shop" class="text-slate-400 hover:text-white text-lg px-2">✕</button>
       </div>
       <div id="shop-summary" class="px-5 py-2 text-xs text-cyan-200 bg-cyan-950/20 border-b border-slate-800"></div>
@@ -3740,16 +3740,38 @@
       }
 
       const SHOP_CATALOG = [
-        { id:'car', icon:'🚗', name:'家庭代步车', kind:'车辆', basePrice:14500, roles:['student','housewife','salaryman','freelancer','heir'], desc:'一辆可靠的代步车，估值每日随商城统一行情变化。' },
-        { id:'home', icon:'🏠', name:'自住房产', kind:'住房', basePrice:42000, roles:['salaryman','freelancer'], desc:'可随时出售的自住房产，估值随商城统一行情每日变化。' },
-        { id:'student_pc', icon:'💻', name:'高性能专业工作站', kind:'住房替代资产', basePrice:42000, roles:['student'], desc:'大学生不购置房产，以高端学习与研究工作站作为重要贵重替代资产。' },
-        { id:'wife_studio', icon:'🧵', name:'社区烘焙工作室', kind:'住房替代资产', basePrice:42000, roles:['housewife'], desc:'家庭主妇不购置房产，以可经营的专业烘焙工作室作为重要贵重替代资产。' },
-        { id:'heir_art', icon:'🖼️', name:'私人艺术收藏', kind:'住房替代资产', basePrice:42000, roles:['heir'], desc:'富二代不购置房产，以限量艺术收藏作为重要贵重替代资产。' },
-        { id:'student_watch', icon:'⌚', name:'限量机械腕表', kind:'身份专属奢侈品', basePrice:18000, roles:['student'], desc:'大学生身份专属的限量机械腕表，便携且可转售。' },
-        { id:'wife_jewelry', icon:'💎', name:'设计师珠宝套装', kind:'身份专属奢侈品', basePrice:18000, roles:['housewife'], desc:'家庭主妇身份专属的传承珠宝收藏。' },
-        { id:'salaryman_watch', icon:'⌚', name:'商务名表', kind:'身份专属奢侈品', basePrice:18000, roles:['salaryman'], desc:'白领身份专属的高端商务腕表。' },
-        { id:'freelancer_camera', icon:'📷', name:'专业全画幅相机', kind:'身份专属奢侈品', basePrice:18000, roles:['freelancer'], desc:'骑手/个体户身份专属的专业影像设备，可兼作接单器材。' },
-        { id:'heir_wine', icon:'🍷', name:'名庄年份酒窖', kind:'身份专属奢侈品', basePrice:18000, roles:['heir'], desc:'富二代身份专属的私人酒窖与稀有年份收藏。' }
+        { id:'vehicle_used', icon:'🚙', name:'二手代步轿车', kind:'车辆 · 入门', category:'vehicle', basePrice:6000, roles:['student','housewife','salaryman','freelancer','heir'], desc:'经济型二手代步车，跟随车辆类行情每日波动。' },
+        { id:'car', icon:'🚗', name:'家庭代步车', kind:'车辆 · 标准', category:'vehicle', basePrice:14500, roles:['student','housewife','salaryman','freelancer','heir'], desc:'空间与可靠性兼顾的家庭用车。' },
+        { id:'vehicle_premium', icon:'🚘', name:'高端新能源 SUV', kind:'车辆 · 高端', category:'vehicle', basePrice:32000, roles:['student','housewife','salaryman','freelancer','heir'], desc:'配置齐全的高端新能源 SUV。' },
+
+        { id:'home_compact', icon:'🏢', name:'精品小户型公寓', kind:'住房 · 入门', category:'housing', basePrice:25000, roles:['salaryman','freelancer'], desc:'适合独立生活的入门置业选择。' },
+        { id:'home', icon:'🏠', name:'城市自住房', kind:'住房 · 标准', category:'housing', basePrice:42000, roles:['salaryman','freelancer'], desc:'可随时转售的标准自住房。' },
+        { id:'home_penthouse', icon:'🏙️', name:'高层景观住宅', kind:'住房 · 高端', category:'housing', basePrice:75000, roles:['salaryman','freelancer'], desc:'宽敞的高层景观住宅。' },
+        { id:'student_pc', icon:'💻', name:'高性能专业工作站', kind:'住房替代资产 · 入门', category:'housing', basePrice:25000, roles:['student'], desc:'大学生不购房，以高端学习与研究工作站作为贵重替代资产。' },
+        { id:'student_lab', icon:'🔬', name:'校园科研设备套装', kind:'住房替代资产 · 标准', category:'housing', basePrice:42000, roles:['student'], desc:'专业科研设备与实验室长期使用权益，替代房产类商品。' },
+        { id:'student_creator', icon:'🎨', name:'独立创作工作室', kind:'住房替代资产 · 高端', category:'housing', basePrice:75000, roles:['student'], desc:'配备齐全的创作与学习空间，作为大学生身份的贵重替代资产。' },
+        { id:'wife_studio', icon:'🧵', name:'家庭烘焙工作室', kind:'住房替代资产 · 入门', category:'housing', basePrice:25000, roles:['housewife'], desc:'家庭主妇不购房，以专业烘焙工作室作为贵重替代资产。' },
+        { id:'wife_shop', icon:'🥐', name:'社区精品烘焙店', kind:'住房替代资产 · 标准', category:'housing', basePrice:42000, roles:['housewife'], desc:'可经营的社区烘焙门店，替代房产类商品。' },
+        { id:'wife_center', icon:'🍼', name:'家庭生活服务工作室', kind:'住房替代资产 · 高端', category:'housing', basePrice:75000, roles:['housewife'], desc:'母婴与家庭生活服务工作室，作为家庭主妇身份的贵重替代资产。' },
+        { id:'heir_art', icon:'🖼️', name:'私人艺术收藏', kind:'住房替代资产 · 入门', category:'housing', basePrice:25000, roles:['heir'], desc:'富二代不购房，以限量艺术藏品作为贵重替代资产。' },
+        { id:'heir_gallery', icon:'🖼️', name:'私人画廊藏品库', kind:'住房替代资产 · 标准', category:'housing', basePrice:42000, roles:['heir'], desc:'经鉴定的成套艺术藏品，替代房产类商品。' },
+        { id:'heir_estate', icon:'🏛️', name:'家族庄园投资份额', kind:'住房替代资产 · 高端', category:'housing', basePrice:75000, roles:['heir'], desc:'可交易的家族庄园项目权益，不属于个人购房。' },
+
+        { id:'student_watch', icon:'⌚', name:'限量机械腕表', kind:'奢侈品 · 入门', category:'luxury', basePrice:6000, roles:['student'], desc:'大学生身份专属的限量机械腕表。' },
+        { id:'student_sneakers', icon:'👟', name:'限量球鞋收藏', kind:'奢侈品 · 标准', category:'luxury', basePrice:18000, roles:['student'], desc:'大学生身份专属的联名限量球鞋收藏。' },
+        { id:'student_console', icon:'🎮', name:'高端影音游戏设备', kind:'奢侈品 · 高端', category:'luxury', basePrice:36000, roles:['student'], desc:'大学生身份专属的旗舰影音与游戏设备。' },
+        { id:'wife_jewelry', icon:'💎', name:'设计师珠宝套装', kind:'奢侈品 · 入门', category:'luxury', basePrice:6000, roles:['housewife'], desc:'家庭主妇身份专属的设计师珠宝。' },
+        { id:'wife_bag', icon:'👜', name:'限量名牌手袋', kind:'奢侈品 · 标准', category:'luxury', basePrice:18000, roles:['housewife'], desc:'家庭主妇身份专属的限量经典手袋。' },
+        { id:'wife_couture', icon:'👗', name:'高定礼服与珠宝藏品', kind:'奢侈品 · 高端', category:'luxury', basePrice:36000, roles:['housewife'], desc:'家庭主妇身份专属的高定礼服与珠宝收藏。' },
+        { id:'salaryman_watch', icon:'⌚', name:'商务名表', kind:'奢侈品 · 入门', category:'luxury', basePrice:6000, roles:['salaryman'], desc:'白领身份专属的经典商务腕表。' },
+        { id:'salaryman_suit', icon:'🤵', name:'高定商务西装', kind:'奢侈品 · 标准', category:'luxury', basePrice:18000, roles:['salaryman'], desc:'白领身份专属的高级定制商务套装。' },
+        { id:'salaryman_pen', icon:'🖋️', name:'限量钢笔收藏', kind:'奢侈品 · 高端', category:'luxury', basePrice:36000, roles:['salaryman'], desc:'白领身份专属的限量书写工具收藏。' },
+        { id:'freelancer_camera', icon:'📹', name:'运动相机套装', kind:'奢侈品 · 入门', category:'luxury', basePrice:6000, roles:['freelancer'], desc:'骑手/个体户身份专属的轻便运动影像设备。' },
+        { id:'freelancer_lens', icon:'📷', name:'专业全画幅相机', kind:'奢侈品 · 标准', category:'luxury', basePrice:18000, roles:['freelancer'], desc:'骑手/个体户身份专属的专业影像器材。' },
+        { id:'freelancer_drone', icon:'🚁', name:'电影级无人机套装', kind:'奢侈品 · 高端', category:'luxury', basePrice:36000, roles:['freelancer'], desc:'骑手/个体户身份专属的高端航拍与接单设备。' },
+        { id:'heir_wine', icon:'🍷', name:'珍藏年份酒款', kind:'奢侈品 · 入门', category:'luxury', basePrice:6000, roles:['heir'], desc:'富二代身份专属的珍藏年份酒款。' },
+        { id:'heir_watch', icon:'⌚', name:'独立制表大师腕表', kind:'奢侈品 · 标准', category:'luxury', basePrice:18000, roles:['heir'], desc:'富二代身份专属的独立制表作品。' },
+        { id:'heir_gem', icon:'💠', name:'稀世彩宝收藏', kind:'奢侈品 · 高端', category:'luxury', basePrice:36000, roles:['heir'], desc:'富二代身份专属的稀有彩色宝石收藏。' }
       ];
 
       function getShopCatalog(roleId) {
@@ -3774,10 +3796,16 @@
         state.shopPrices = state.shopPrices || {};
         if (state.shopLastUpdateDay === state.day) return;
         state.shopLastUpdateDay = state.day;
-        const drift = 1 + (Math.random() * 0.09 - 0.045);
+        const drifts = {
+          vehicle: Math.random() * 0.09 - 0.045,
+          housing: Math.random() * 0.09 - 0.045,
+          luxury: Math.random() * 0.09 - 0.045
+        };
+        state.shopCategoryDrifts = drifts;
         for (const item of getShopCatalog(state.identity.id)) {
           const current = getShopPrice(item.id);
-          state.shopPrices[item.id] = Math.round(Math.max(item.basePrice * 0.55, Math.min(item.basePrice * 1.8, current * drift)) / 10) * 10;
+          const nextPrice = current * (1 + drifts[item.category]);
+          state.shopPrices[item.id] = Math.round(Math.max(item.basePrice * 0.55, Math.min(item.basePrice * 1.8, nextPrice)) / 10) * 10;
         }
       }
 
@@ -3850,7 +3878,7 @@
         document.getElementById('shop-items').innerHTML = catalog.map((item) => {
           const price = getShopPrice(item.id);
           const owned = state.assets.find((asset) => asset.itemId === item.id);
-          const movement = (price / item.basePrice - 1) * 100;
+          const movement = ((state.shopCategoryDrifts || {})[item.category] || 0) * 100;
           const pct = `${movement >= 0 ? '+' : ''}${movement.toFixed(1)}%`;
           const sale = Math.round(price * 0.92);
           const saleUnlocked = Boolean(owned && state.day > owned.buyDay);
@@ -4030,6 +4058,7 @@
           assets: [],
           shopPrices: Object.fromEntries(SHOP_CATALOG.map((item) => [item.id, item.basePrice])),
           shopLastUpdateDay: 1,
+          shopCategoryDrifts: { vehicle: 0, housing: 0, luxury: 0 },
           dailyCostMod: 0,
           baseJobBonus: 0,
           blockedActions: {},
@@ -7835,7 +7864,7 @@
           const items = getShopCatalog(id.id);
           body.innerHTML = `<div class="p-4 rounded-xl bg-slate-900/90 border border-cyan-700/50 space-y-3">
             <div class="text-sm font-extrabold text-cyan-200">🛍️ ${id.icon} ${id.name} · 商城资产规则</div>
-            <p class="text-xs text-slate-300">每个身份仅有三类商品：车辆、住房（大学生/家庭主妇/富二代以身份适配的贵重替代资产替代）和身份专属奢侈品。每个新交易日三类商品共用同一个 ±4.5% 涨跌幅，估值限制在标价的 55%–180%；买入当天锁定，次日才可转售，成交扣除 8% 手续费。资产估值计入总净值显示，但不计入外汇保证金。</p>
+            <p class="text-xs text-slate-300">商城分车辆、住房/身份替代资产、身份专属奢侈品三大品类；每类均有入门、标准、高端三档，共 9 款。大学生/家庭主妇/富二代的住房档位以身份适配的贵重资产替代。三大品类每天各自独立抽取 ±4.5% 涨跌幅，同品类三档同步变化；买入当天锁定，次日才可转售，成交扣除 8% 手续费。资产估值计入总净值显示，但不计入外汇保证金。</p>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-2">${items.map((item) => `<div class="p-3 rounded-lg bg-slate-950/70 border border-slate-800"><strong class="text-white">${item.icon} ${item.name}</strong><div class="text-[10px] text-cyan-300 mt-0.5">${item.kind} · 初始参考价 $${item.basePrice.toLocaleString()}</div><div class="text-[11px] text-slate-400 mt-1">${item.desc}</div></div>`).join('')}</div>
             <div class="p-3 rounded-lg bg-indigo-950/30 border border-indigo-800/50 text-[11px] text-indigo-100">成交后会由恋人、家人、群友等其他未关闭聊天给出祝贺或反馈；已破裂的聊天不会再收到或发送后续内容。购买示例：恋人“听说你入手了【商品名】，花了 $【成交金额】！喜欢就好，记得留足日常周转金呀 ❤️”；家人提醒保管并留现金应急。转售示例：恋人询问资金安排，家人提醒先稳妥安排回笼资金。</div>
             <div class="p-3 rounded-lg bg-rose-950/25 border border-rose-800/50 text-[11px] text-rose-100"><strong>🔒 关系关闭规则：</strong>家人事件中明确选择断绝/拉黑，或恋人事件明确分手后决绝处理、恋人好感归零，都会永久关闭对应聊天；关闭后不再筛选该聊天事件，脚本消息也会被拦截。当前会话来源聊天不会收到本次商城反馈。</div>
@@ -8178,6 +8207,7 @@
           assets: Array.isArray(loaded.assets) ? loaded.assets : [],
           shopPrices: { ...defaults.shopPrices, ...(loaded.shopPrices || {}) },
           shopLastUpdateDay: Number.isFinite(loaded.shopLastUpdateDay) ? loaded.shopLastUpdateDay : Math.max(1, (loaded.day || 1) - 1),
+          shopCategoryDrifts: { vehicle: 0, housing: 0, luxury: 0, ...(loaded.shopCategoryDrifts || {}) },
           wcFlags: { ...(loaded.wcFlags || {}) },
           wcContext: { borrowUntil: 0, skillUntil: 0, ...(loaded.wcContext || {}) },
           uniqueEventsTriggered: Array.isArray(loaded.uniqueEventsTriggered) ? loaded.uniqueEventsTriggered : [],
