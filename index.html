@@ -239,6 +239,7 @@
             📰 日报
           </button>
 
+          <button id="btn-open-shop" class="px-2.5 py-1.5 rounded-lg bg-cyan-600/20 hover:bg-cyan-600/30 border border-cyan-500/40 text-cyan-200 text-xs font-semibold transition" title="购买和转售贵重资产">🛍️ 商城</button>
           <button id="btn-open-wechat" class="relative px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold transition flex items-center gap-1" title="打开微信聊天与恋爱互动">
             <span>💬</span>
             <span>微信</span>
@@ -710,6 +711,18 @@
     </div>
   </div>
 
+  <!-- MODAL: ASSET SHOP -->
+  <div id="modal-shop" class="hidden fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="panel rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden border border-cyan-500/40 shadow-2xl my-auto">
+      <div class="flex items-center justify-between gap-3 px-5 py-3 bg-[#0f172a] border-b border-slate-800">
+        <div><h3 class="text-base sm:text-lg font-extrabold text-white">🛍️ 贵重资产商城</h3><p class="text-[11px] text-slate-400">商城三类资产 · 每日统一浮动 · 买入次日可转售（成交价含 8% 手续费）</p></div>
+        <button id="btn-close-shop" class="text-slate-400 hover:text-white text-lg px-2">✕</button>
+      </div>
+      <div id="shop-summary" class="px-5 py-2 text-xs text-cyan-200 bg-cyan-950/20 border-b border-slate-800"></div>
+      <div id="shop-items" class="flex-1 overflow-y-auto p-4 grid grid-cols-1 md:grid-cols-2 gap-3 content-start"></div>
+    </div>
+  </div>
+
   <!-- MODAL: FINANCE / BORROW & REPAY -->
   <div id="modal-finance" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="panel rounded-2xl max-w-md w-full p-5 border border-amber-500/40 shadow-2xl">
@@ -782,6 +795,7 @@
           <button data-codex-tab="endings" class="codex-tab px-2.5 py-1.5 border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap">🎬 结局与CG动画</button>
           <button data-codex-tab="events" class="codex-tab px-2.5 py-1.5 border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap">🚨 日常与身份专属事件</button>
           <button data-codex-tab="wechat" class="codex-tab px-2.5 py-1.5 border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap">💬 微信互动事件库</button>
+          <button data-codex-tab="shop" class="codex-tab px-2.5 py-1.5 border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap">🛍️ 商城与关系</button>
         </div>
         <div id="codex-role-bar" class="flex items-center gap-1 text-[11px] font-bold overflow-x-auto">
           <button data-codex-role="student" class="codex-role-btn px-2 py-1 rounded-lg bg-indigo-600 text-white whitespace-nowrap">🎓 大学生</button>
@@ -1014,7 +1028,7 @@
         root.style.fontSize=`${Math.round(16*GAME_SETTINGS.fontScale)}px`;
         root.style.setProperty('--ui-scale',String(GAME_SETTINGS.uiScale));
         root.style.setProperty('--dialog-scale',String(GAME_SETTINGS.dialogScale));
-        const dialogSelectors=['#modal-intro > div','#modal-morning > div','#modal-calendar > div','#modal-wechat > div','#modal-event-card','#modal-eod > div','#modal-finance > div','#modal-codex > div','#modal-settings > div','#go-card'];
+        const dialogSelectors=['#modal-intro > div','#modal-morning > div','#modal-calendar > div','#modal-wechat > div','#modal-event-card','#modal-eod > div','#modal-finance > div','#modal-shop > div','#modal-codex > div','#modal-settings > div','#go-card'];
         document.querySelectorAll(dialogSelectors.join(',')).forEach((el)=>{el.style.zoom=String(GAME_SETTINGS.dialogScale);});
         AudioFX.masterVolume=GAME_SETTINGS.soundVolume;
         AudioFX.muted=!GAME_SETTINGS.soundEnabled;
@@ -1112,7 +1126,7 @@
               cooldown: 4,
               desc: '找借口向爸妈要钱，获得 $450（人际 -10，尊严 -6，爸妈群同步留言）',
               effect: (s) => {
-                if (s.familyAttitude === 'cold') {
+                if (s.familyAttitude === 'cold' || s.familyAttitude === 'estranged' || (s.relationshipClosures && s.relationshipClosures.parents) || s.wechat.chats.parents.closed) {
                   pushWechatMsg('parents', '爸爸', '家里上次出事你一分不出，现在倒想起找家里要钱了？自己想办法吧。');
                   toast('家人对你态度冷淡，拒绝了要钱请求！', 'error');
                   return false;
@@ -3725,6 +3739,133 @@
         };
       }
 
+      const SHOP_CATALOG = [
+        { id:'car', icon:'🚗', name:'家庭代步车', kind:'车辆', basePrice:14500, roles:['student','housewife','salaryman','freelancer','heir'], desc:'一辆可靠的代步车，估值每日随商城统一行情变化。' },
+        { id:'home', icon:'🏠', name:'自住房产', kind:'住房', basePrice:42000, roles:['salaryman','freelancer'], desc:'可随时出售的自住房产，估值随商城统一行情每日变化。' },
+        { id:'student_pc', icon:'💻', name:'高性能专业工作站', kind:'住房替代资产', basePrice:42000, roles:['student'], desc:'大学生不购置房产，以高端学习与研究工作站作为重要贵重替代资产。' },
+        { id:'wife_studio', icon:'🧵', name:'社区烘焙工作室', kind:'住房替代资产', basePrice:42000, roles:['housewife'], desc:'家庭主妇不购置房产，以可经营的专业烘焙工作室作为重要贵重替代资产。' },
+        { id:'heir_art', icon:'🖼️', name:'私人艺术收藏', kind:'住房替代资产', basePrice:42000, roles:['heir'], desc:'富二代不购置房产，以限量艺术收藏作为重要贵重替代资产。' },
+        { id:'student_watch', icon:'⌚', name:'限量机械腕表', kind:'身份专属奢侈品', basePrice:18000, roles:['student'], desc:'大学生身份专属的限量机械腕表，便携且可转售。' },
+        { id:'wife_jewelry', icon:'💎', name:'设计师珠宝套装', kind:'身份专属奢侈品', basePrice:18000, roles:['housewife'], desc:'家庭主妇身份专属的传承珠宝收藏。' },
+        { id:'salaryman_watch', icon:'⌚', name:'商务名表', kind:'身份专属奢侈品', basePrice:18000, roles:['salaryman'], desc:'白领身份专属的高端商务腕表。' },
+        { id:'freelancer_camera', icon:'📷', name:'专业全画幅相机', kind:'身份专属奢侈品', basePrice:18000, roles:['freelancer'], desc:'骑手/个体户身份专属的专业影像设备，可兼作接单器材。' },
+        { id:'heir_wine', icon:'🍷', name:'名庄年份酒窖', kind:'身份专属奢侈品', basePrice:18000, roles:['heir'], desc:'富二代身份专属的私人酒窖与稀有年份收藏。' }
+      ];
+
+      function getShopCatalog(roleId) {
+        return SHOP_CATALOG.filter((item) => item.roles.includes(roleId));
+      }
+
+      function getShopPrice(itemId) {
+        const item = SHOP_CATALOG.find((x) => x.id === itemId);
+        const price = state && state.shopPrices && state.shopPrices[itemId];
+        const raw = Number.isFinite(price) ? price : (item ? item.basePrice : 0);
+        if (!item) return Math.max(1, raw);
+        return Math.round(Math.max(item.basePrice * 0.55, Math.min(item.basePrice * 1.8, raw)) / 10) * 10;
+      }
+
+      function getOwnedAssetValue() {
+        if (!state || !Array.isArray(state.assets)) return 0;
+        return state.assets.reduce((sum, asset) => sum + getShopPrice(asset.itemId), 0);
+      }
+
+      function updateShopPrices() {
+        if (!state) return;
+        state.shopPrices = state.shopPrices || {};
+        if (state.shopLastUpdateDay === state.day) return;
+        state.shopLastUpdateDay = state.day;
+        const drift = 1 + (Math.random() * 0.09 - 0.045);
+        for (const item of getShopCatalog(state.identity.id)) {
+          const current = getShopPrice(item.id);
+          state.shopPrices[item.id] = Math.round(Math.max(item.basePrice * 0.55, Math.min(item.basePrice * 1.8, current * drift)) / 10) * 10;
+        }
+      }
+
+      function sendAssetFeedback(item, action, amount, excludedChatId = null) {
+        const chatIds = ['partner', 'parents', 'group', 'contact4'].filter((id) =>
+          id !== excludedChatId && state.wechat.chats[id] && !state.wechat.chats[id].closed
+        ).slice(0, 2);
+        for (const chatId of chatIds) {
+          const sender = chatId === 'partner' ? state.romance.partnerName : (chatId === 'parents' ? '妈妈' : '');
+          let text;
+          if (action === 'buy') {
+            text = chatId === 'partner'
+              ? `听说你入手了${item.name}，花了 $${amount.toLocaleString()}！喜欢就好，记得留足日常周转金呀 ❤️`
+              : chatId === 'parents'
+                ? `听说你买了${item.name}，这笔钱花得可不小。好好保管，也要留些现金应急。`
+                : `听说你买了${item.name}，$${amount.toLocaleString()}入手！挺有眼光，记得看看后续行情。`;
+          } else {
+            text = chatId === 'partner'
+              ? `你把${item.name}转售了，成交 $${amount.toLocaleString()}。最近资金安排还顺利吗？需要的话我们一起做预算。`
+              : chatId === 'parents'
+                ? `听说你把${item.name}卖掉了，回笼 $${amount.toLocaleString()}。先把钱安排稳妥，别急着冒险。`
+                : `刚看到你转售了${item.name}，成交价 $${amount.toLocaleString()}。市场变化挺快，恭喜及时调整！`;
+          }
+          pushWechatMsg(chatId, sender, text);
+        }
+      }
+
+      function buyShopItem(itemId) {
+        const item = SHOP_CATALOG.find((x) => x.id === itemId && x.roles.includes(state.identity.id));
+        if (!item) return;
+        state.assets = state.assets || [];
+        if (state.assets.some((asset) => asset.itemId === item.id)) { toast('你已经持有这件资产了', 'warn'); return; }
+        const price = getShopPrice(item.id);
+        if (state.balance < price) { toast(`现金不足：购买需要 $${price.toLocaleString()}`, 'error'); return; }
+        state.balance -= price;
+        state.assets.push({ itemId:item.id, buyPrice:price, buyDay:state.day });
+        addDiary(`在商城购入${item.name}，成交价 $${price.toLocaleString()}。`, 'info');
+        sendAssetFeedback(item, 'buy', price, state.wechat.activeChatId);
+        AudioFX.order();
+        renderShopModal();
+        renderAll();
+        saveGameToCache(true);
+        toast(`已购入${item.name} · -$${price.toLocaleString()}`, 'success');
+      }
+
+      function sellShopItem(itemId) {
+        const index = (state.assets || []).findIndex((asset) => asset.itemId === itemId);
+        if (index < 0) return;
+        const asset = state.assets[index];
+        if (state.day <= asset.buyDay) { toast('买入当天不可转售，请等到下一个交易日', 'warn'); return; }
+        const item = SHOP_CATALOG.find((x) => x.id === itemId);
+        if (!item) return;
+        const proceeds = Math.round(getShopPrice(itemId) * 0.92);
+        state.assets.splice(index, 1);
+        state.balance += proceeds;
+        addDiary(`转售${item.name}，按当日估值扣除 8% 手续费后回笼 $${proceeds.toLocaleString()}。`, 'warn');
+        sendAssetFeedback(item, 'sell', proceeds, state.wechat.activeChatId);
+        renderShopModal();
+        renderAll();
+        saveGameToCache(true);
+        toast(`已转售${item.name} · +$${proceeds.toLocaleString()}`, 'success');
+      }
+
+      function renderShopModal() {
+        if (!state) return;
+        state.assets = state.assets || [];
+        const catalog = getShopCatalog(state.identity.id);
+        const ownedValue = getOwnedAssetValue();
+        document.getElementById('shop-summary').innerHTML = `现金 <strong class="text-white">$${state.balance.toLocaleString()}</strong> · 持有资产 <strong class="text-white">${state.assets.length} 件 / 市值 $${ownedValue.toLocaleString()}</strong> · 预计转售到账按市值的 92% 计算`;
+        document.getElementById('shop-items').innerHTML = catalog.map((item) => {
+          const price = getShopPrice(item.id);
+          const owned = state.assets.find((asset) => asset.itemId === item.id);
+          const movement = (price / item.basePrice - 1) * 100;
+          const pct = `${movement >= 0 ? '+' : ''}${movement.toFixed(1)}%`;
+          const sale = Math.round(price * 0.92);
+          const saleUnlocked = Boolean(owned && state.day > owned.buyDay);
+          return `<div class="p-3 rounded-xl bg-slate-900/80 border ${owned ? 'border-emerald-700/60' : 'border-slate-700'}">
+            <div class="flex items-start justify-between gap-2"><div><div class="font-bold text-white">${item.icon} ${item.name}</div><div class="text-[10px] text-cyan-300">${item.kind}</div></div><span class="text-[10px] ${movement >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${pct} · 日常波动</span></div>
+            <div class="text-[11px] text-slate-400 mt-2">${item.desc}</div>
+            <div class="flex items-center justify-between mt-3 text-xs"><span class="text-slate-400">当前估值</span><strong class="font-mono-num text-white">$${price.toLocaleString()}</strong></div>
+            ${owned ? `<div class="flex items-center justify-between mt-1 text-[10px] text-slate-400"><span>买入第${owned.buyDay}天 · 原价 $${owned.buyPrice.toLocaleString()}</span><span class="${price >= owned.buyPrice ? 'text-emerald-300' : 'text-rose-300'}">转售价 $${sale.toLocaleString()}</span></div>
+              <button data-shop-sell="${item.id}" ${saleUnlocked ? '' : 'disabled'} class="w-full mt-3 py-2 rounded-lg ${saleUnlocked ? 'bg-rose-600/20 hover:bg-rose-600/35 border border-rose-500/40 text-rose-200' : 'bg-slate-800 border border-slate-700 text-slate-500 cursor-not-allowed'} text-xs font-bold">${saleUnlocked ? `转售 · 到账 $${sale.toLocaleString()}` : '买入当天不可转售 · 次日开放'}</button>`
+              : `<button data-shop-buy="${item.id}" ${state.balance < price ? 'disabled' : ''} class="w-full mt-3 py-2 rounded-lg ${state.balance >= price ? 'bg-cyan-600 hover:bg-cyan-500 text-white' : 'bg-slate-800 text-slate-500 cursor-not-allowed'} text-xs font-bold">购买 · $${price.toLocaleString()}</button>`}
+          </div>`;
+        }).join('');
+        document.querySelectorAll('[data-shop-buy]').forEach((btn) => btn.addEventListener('click', () => buyShopItem(btn.dataset.shopBuy)));
+        document.querySelectorAll('[data-shop-sell]').forEach((btn) => btn.addEventListener('click', () => sellShopItem(btn.dataset.shopSell)));
+      }
       function createInitialState(identity) {
         const startDate = new Date(2026, 0, 5); // Mon 2026-01-05
         const market = {};
@@ -3885,6 +4026,10 @@
           forcedEventsDone: [],
           uniqueEventsTriggered: [],
           wcContext: { borrowUntil: 0, skillUntil: 0 },
+          relationshipClosures: { parents: false, partner: false },
+          assets: [],
+          shopPrices: Object.fromEntries(SHOP_CATALOG.map((item) => [item.id, item.basePrice])),
+          shopLastUpdateDay: 1,
           dailyCostMod: 0,
           baseJobBonus: 0,
           blockedActions: {},
@@ -4205,9 +4350,94 @@
         return Object.values(state.wechat.chats).reduce((sum, c) => sum + (c.unread || 0), 0);
       }
 
+      function resolveWechatSender(chatId, sender) {
+        if (!state || !state.wechat || !state.wechat.chats[chatId]) return sender || '联系人';
+        const chat=state.wechat.chats[chatId],role=state.identity.id;
+        const familyNames={student:'妈妈',housewife:'丈夫·陈宇',salaryman:'妈妈',freelancer:'妈妈',heir:'父亲'};
+        const groupPeers={student:'室友阿伟',housewife:'团购群李姐',salaryman:'同事老张',freelancer:'骑手老赵',heir:'发小阿哲'};
+        if(chatId==='partner')return state.romance.partnerName||sender||'恋人';
+        if(chatId==='parents'&&role==='housewife'&&['妈妈','爸爸','母亲','父亲','家人','家里人','爸妈','父母'].includes(sender))return familyNames[role];
+        if(chatId==='parents'){
+          const generic=new Set(['家人','家里人','家人群','家庭成员','爸妈','父母','父母群','娘家人','老家爸妈','家族群','家庭群','相亲相爱一家人',chat.name]);
+          if(!sender||generic.has(sender)||/(一家人|家族群|家庭群|娘家人|爸妈群|父母群)$/.test(sender))return familyNames[role]||'妈妈';
+        }
+        if(chatId==='group'){
+          const meta=FALLEN_CHAT_ROLE_META[role]||{};
+          const groupAliases=new Set([chat.name,state.identity.groupName,meta.group,'投资交流群','交流群']);
+          if(!sender||groupAliases.has(sender)||['群内线报员','交流群群友','群主','群友'].includes(sender)||/(群聊|交流群|水群|团购群|冲浪群|群|圈子|俱乐部)$/.test(sender))return meta.peer||groupPeers[role]||'群友老周';
+        }
+        if(chatId==='contact4'){
+          const contactPeers={student:'辅导员·周老师',housewife:'3栋刘姐',salaryman:'部门总监·赵总',freelancer:'站长·老郑',heir:'私人银行家·顾总监'};
+          if(sender===chat.name||['第4群/人','群主','群友','群内线报员'].includes(sender)||/(通知群|工作大群|交流群|代购群|官方群|家族群|群聊)$/.test(sender))return contactPeers[role]||'联系人';
+        }
+        return sender||(chatId==='parents'?(familyNames[role]||'妈妈'):(groupPeers[role]||'联系人'));
+      }
+
+      function normalizeWechatHistory() {
+        if(!state||!state.wechat)return;
+        Object.values(state.wechat.chats||{}).forEach((chat)=>{
+          chat.messages=(chat.messages||[]).map((msg)=>msg.isSelf?msg:{...msg,sender:resolveWechatSender(chat.id,msg.sender)});
+          if(chat.pendingEvent&&chat.pendingEvent.senderName)chat.pendingEvent.senderName=resolveWechatSender(chat.id,chat.pendingEvent.senderName);
+        });
+      }
+
+      function closeWechatChat(chatId, reason='关系破裂') {
+        if(!state||!state.wechat||!state.wechat.chats[chatId])return;
+        const chat=state.wechat.chats[chatId];
+        if(chat.closed)return;
+        state.relationshipClosures=state.relationshipClosures||{parents:false,partner:false};
+        state.relationshipClosures[chatId]=true;
+        chat.closed=true;chat.closedReason=reason;chat.pendingEvent=null;chat.unread=0;
+        if(chatId==='parents')state.familyAttitude='estranged';
+        chat.messages=chat.messages||[];
+        chat.messages.push({sender:'系统',isSelf:false,time:formatClock(state.minuteOfDay),text:`🔒 ${reason}：这段关系已结束，后续互动停止。`});
+        if(chat.messages.length>40)chat.messages.shift();
+        renderWechatBadge();
+      }
+
+      function syncRelationshipClosures() {
+        if(!state||!state.wechat)return;
+        const flags=state.relationshipClosures||(state.relationshipClosures={parents:false,partner:false});
+        if(flags.parents||state.familyAttitude==='estranged')closeWechatChat('parents','家人关系破裂');
+        if(flags.partner||state.romance.affection<=0)closeWechatChat('partner','恋人关系破裂');
+      }
+
+      function tagExplicitRelationshipBreaks() {
+        const allPools=[
+          WECHAT_FALLEN_15,
+          WECHAT_PARENTS_15,
+          WECHAT_PARTNER_15,
+          ...Object.values(WECHAT_PARENTS_BY_ROLE).flat(),
+          ...Object.values(WECHAT_PARTNER_BY_ROLE).flat(),
+          ...Object.values(WECHAT_FALLEN_BY_ROLE).flat(),
+          ...Object.values(WECHAT_FALLEN_PARENTS_BY_ROLE).flat(),
+          ...Object.values(WECHAT_FALLEN_PARTNER_BY_ROLE).flat()
+        ];
+        for(const ev of allPools){
+          const titleAndMsgs=[ev.title,...(ev.msgs||[])].join(' ');
+          const chatId=ev.chatId;
+          if(chatId==='partner'&&/(分手|决裂|收拾行李|删除好友|拉黑|不想再见)/.test(titleAndMsgs)){
+            for(const choice of (ev.choices||[])){
+              if(!Array.isArray(choice)||!choice[1])continue;
+              if(/继续盯盘|毫无波澜|拉黑|主动提分手|冷漠无视|站在原地|拒绝.*挽留|收表|接受.*钱|删掉恋人|赴约钱总/.test(choice[0]))choice[1].closeChat='partner';
+            }
+          }
+          if(chatId==='parents'&&/(断绝关系|决裂警告|移出群聊|亲戚全部拉黑)/.test(titleAndMsgs)){
+            for(const choice of (ev.choices||[])){
+              if(!Array.isArray(choice)||!choice[1])continue;
+              if(/断联|冷漠无视|拉黑|彻底断绝|退出群聊/.test(choice[0]))choice[1].closeChat='parents';
+            }
+          }
+        }
+      }
+      tagExplicitRelationshipBreaks();
+
       function pushWechatMsg(chatId, sender, text, pendingEvent = null) {
         if (!state || !state.wechat || !state.wechat.chats[chatId]) return;
+        syncRelationshipClosures();
         const chat = state.wechat.chats[chatId];
+        if(chat.closed)return;
+        sender=resolveWechatSender(chatId,sender);
         chat.messages.push({
           sender,
           isSelf: false,
@@ -4215,7 +4445,7 @@
           text
         });
         if (chat.messages.length > 40) chat.messages.shift();
-        if (pendingEvent) chat.pendingEvent = pendingEvent;
+        if (pendingEvent) { pendingEvent.senderName=sender; chat.pendingEvent = pendingEvent; }
         chat.unread = (chat.unread || 0) + 1;
         AudioFX.msg();
         renderWechatBadge();
@@ -4506,6 +4736,7 @@
       ];
 
       function triggerWechatChatEvent() {
+        syncRelationshipClosures();
         const chats = state.wechat.chats;
         if (!state.wcContext) state.wcContext = { borrowUntil: 0, skillUntil: 0 };
         if (!state.uniqueEventsTriggered) state.uniqueEventsTriggered = [];
@@ -4554,7 +4785,7 @@
           ...buildWechatEventPool()
         ].filter((ev) => {
           const c = chats[ev.chatId];
-          if (!c || c.pendingEvent) return false;
+          if (!c || c.closed || c.pendingEvent) return false;
           if (ev.fallenOnly && !state.fallenRoute) return false;
           if (ev.normalOnly && state.fallenRoute) return false;
           const eventCopy = [ev.title, ...(ev.msgs || [])].join(' ');
@@ -4584,7 +4815,7 @@
         if (chosen.once) { if (!state.uniqueEventsTriggered) state.uniqueEventsTriggered = []; state.uniqueEventsTriggered.push(chosen.id); }
         if (chosen.trigger === 'borrow' && state.wcContext) state.wcContext.borrowUntil = 0;
         if (chosen.trigger === 'skill' && state.wcContext) state.wcContext.skillUntil = 0;
-        const senderName = chosen.chatId === 'partner' ? state.romance.partnerName : (chosen.chatId === 'lender' ? chats.lender.name : chosen.sender);
+        const senderName = resolveWechatSender(chosen.chatId, chosen.chatId === 'partner' ? state.romance.partnerName : (chosen.chatId === 'lender' ? chats.lender.name : chosen.sender));
         // Standard pools use [text, effects, reply, followup]; the legacy new-friend
         // pool uses { text, fn, followup }. Support both shapes so no content is dead.
         const legacyChoiceShape = Boolean(chosen.choices[0] && !Array.isArray(chosen.choices[0]));
@@ -4618,6 +4849,7 @@
                 else generateForecast(true);
               }
               if (eff.setFlag) st.wcFlags[eff.setFlag] = true;
+            if (eff.closeChat) closeWechatChat(eff.closeChat, eff.closeReason || (eff.closeChat==='parents'?'家人关系破裂':'恋人关系破裂'));
               const a = {};
               ['health','sanity','credit','bond','dignity'].forEach((k) => { if (eff[k]) a[k] = eff[k]; });
               if (Object.keys(a).length) applyAttrs(a);
@@ -4645,6 +4877,7 @@
 
       function renderWechatModal() {
         if (!state) return;
+        syncRelationshipClosures();
         const wc = state.wechat;
         const activeChat = wc.chats[wc.activeChatId];
         activeChat.unread = 0;
@@ -4664,7 +4897,7 @@
               </div>
               <div class="min-w-0">
                 <div class="text-xs font-bold text-white truncate">${c.name}</div>
-                <div class="text-[10px] text-slate-400 truncate">${c.pendingEvent ? '🔴 等待回复...' : c.sub}</div>
+                <div class="text-[10px] text-slate-400 truncate">${c.closed ? '🔒 关系已破裂 · 仅可查看历史消息' : (c.pendingEvent ? '🔴 等待回复...' : c.sub)}</div>
               </div>
             </button>
           `;
@@ -4679,7 +4912,7 @@
 
         // Header
         document.getElementById('wc-active-name').textContent = activeChat.name;
-        document.getElementById('wc-active-sub').textContent = activeChat.sub;
+        document.getElementById('wc-active-sub').textContent = activeChat.closed ? '🔒 关系已破裂 · 后续互动已关闭' : activeChat.sub;
         const affBar = document.getElementById('wc-affection-bar');
         if (activeChat.id === 'partner') {
           affBar.classList.remove('hidden');
@@ -4705,7 +4938,7 @@
 
         // Pending Event Choices
         const evBox = document.getElementById('wc-event-choices');
-        if (activeChat.pendingEvent) {
+        if (activeChat.pendingEvent && !activeChat.closed) {
           evBox.classList.remove('hidden');
           evBox.innerHTML = `<div class="text-[11px] font-bold text-indigo-300 mb-1">💬 请选择你的回复：</div>`;
           activeChat.pendingEvent.choices.forEach((ch) => {
@@ -4715,8 +4948,9 @@
             b.addEventListener('click', () => {
               const replyText = ch.fn(state) || ch.text;
               activeChat.messages.push({ sender: '我', isSelf: true, time: formatClock(state.minuteOfDay), text: replyText });
-              if (ch.followup) {
-                activeChat.messages.push({ sender: activeChat.name, isSelf: false, time: formatClock(state.minuteOfDay + 1), text: ch.followup });
+              if (ch.followup && !activeChat.closed) {
+                const followupSender=resolveWechatSender(activeChat.id,activeChat.pendingEvent.senderName||'');
+                activeChat.messages.push({ sender: followupSender, isSelf: false, time: formatClock(state.minuteOfDay + 1), text: ch.followup });
               }
               activeChat.pendingEvent = null;
               checkGameOver();
@@ -4732,7 +4966,10 @@
 
         // Partner Quick Romance Actions (+ Fallen Route dark option!)
         const romBox = document.getElementById('wc-romance-actions');
-        if (activeChat.id === 'partner') {
+        if (activeChat.closed) {
+          romBox.classList.remove('hidden');
+          romBox.innerHTML='<div class="text-xs text-rose-300 bg-rose-950/30 border border-rose-900/50 rounded-lg p-2">🔒 关系已经破裂，这个聊天已关闭。</div>';
+        } else if (activeChat.id === 'partner') {
           romBox.classList.remove('hidden');
           romBox.innerHTML = `
             <button id="wc-btn-sweet" ${state.romance.sweetTalkUsedToday ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg bg-pink-500/20 hover:bg-pink-500/30 border border-pink-500/40 text-pink-200 font-semibold disabled:opacity-40">💌 甜言蜜语</button>
@@ -4812,7 +5049,7 @@
             state.wcContext.borrowUntil = state.day + 3;
             addCorruption(24);
             activeChat.messages.push({ sender: '我', isSelf: true, time: formatClock(state.minuteOfDay), text: `给我再打 $${lAmt} 过来，立刻！` });
-            activeChat.messages.push({ sender: activeChat.name, isSelf: false, time: formatClock(state.minuteOfDay), text: `爽快！$${lAmt} 秒到账，不扣你一分信用，慢慢享受深渊的快感吧 😈` });
+            activeChat.messages.push({ sender: resolveWechatSender(activeChat.id, activeChat.name), isSelf: false, time: formatClock(state.minuteOfDay), text: `爽快！$${lAmt} 秒到账，不扣你一分信用，慢慢享受深渊的快感吧 😈` });
             AudioFX.order(); checkGameOver(); saveGameToCache(true); renderAll(); renderWechatModal();
           };
           document.getElementById('wc-btn-corruptor-deal').onclick = () => {
@@ -4823,7 +5060,7 @@
             addCorruption(cp.tabooCorr);
             applyAttrs(cp.tabooAttrs);
             activeChat.messages.push({ sender: '我', isSelf: true, time: formatClock(state.minuteOfDay), text: cp.tabooMyText });
-            activeChat.messages.push({ sender: activeChat.name, isSelf: false, time: formatClock(state.minuteOfDay), text: cp.tabooReply });
+            activeChat.messages.push({ sender: resolveWechatSender(activeChat.id, activeChat.name), isSelf: false, time: formatClock(state.minuteOfDay), text: cp.tabooReply });
             addDiary(`【堕落交易】与 ${cp.name} 达成底线交易 +$${cp.tabooCash}（堕落 +${cp.tabooCorr}）！`, 'danger');
             AudioFX.delist(); checkGameOver(); saveGameToCache(true); renderAll(); renderWechatModal();
           };
@@ -4838,7 +5075,7 @@
               addCorruption(dObj.corr);
               applyAttrs(dObj.attrs);
               activeChat.messages.push({ sender: '我', isSelf: true, time: formatClock(state.minuteOfDay), text: dObj.myText });
-              activeChat.messages.push({ sender: activeChat.name, isSelf: false, time: formatClock(state.minuteOfDay), text: dObj.reply });
+              activeChat.messages.push({ sender: resolveWechatSender(activeChat.id, activeChat.name), isSelf: false, time: formatClock(state.minuteOfDay), text: dObj.reply });
               addDiary(`【月度专属堕落交易】${dObj.name}`, 'danger');
               AudioFX.delist(); checkGameOver(); saveGameToCache(true); renderAll(); renderWechatModal();
             };
@@ -4873,7 +5110,7 @@
               state.familyAttitude = 'cold';
               applyAttrs({ bond: -22, dignity: -12 });
               activeChat.messages.push({ sender: '我', isSelf: true, time: formatClock(state.minuteOfDay), text: '家里急转我 $1,200！我刚才骑车撞到人急需赔钱，不然要被拘留了！' });
-              activeChat.messages.push({ sender: activeChat.name, isSelf: false, time: formatClock(state.minuteOfDay), text: '天呐！！赶紧转你了 $1,200……可是你上次也是这么说的，我们真的快被你掏空了 😭' });
+              activeChat.messages.push({ sender: resolveWechatSender(activeChat.id, activeChat.name), isSelf: false, time: formatClock(state.minuteOfDay), text: '天呐！！赶紧转你了 $1,200……可是你上次也是这么说的，我们真的快被你掏空了 😭' });
               AudioFX.order(); checkGameOver(); saveGameToCache(true); renderAll(); renderWechatModal();
             };
           }
@@ -4909,7 +5146,7 @@
               landlord_wang: '在的，平时注意水电安全哈！',
               rich_v: '刚做完SPA，怎么，手头宽裕还是想接单了？'
             };
-            activeChat.messages.push({ sender: activeChat.name, isSelf: false, time: formatClock(state.minuteOfDay), text: replies[activeChat.id] || '收到！祝你今天交易顺利！' });
+            activeChat.messages.push({ sender: resolveWechatSender(activeChat.id, activeChat.name), isSelf: false, time: formatClock(state.minuteOfDay), text: replies[activeChat.id] || '收到！祝你今天交易顺利！' });
             renderAll(); renderWechatModal();
           };
           document.getElementById('wc-btn-brag').onclick = () => {
@@ -4926,7 +5163,7 @@
               landlord_wang: `听不懂你们年轻人说的 ${sym}，只要按时交房租就行哈哈。`,
               rich_v: `小打小闹才看 ${sym}，姐都是看宏观趋势的~`
             };
-            activeChat.messages.push({ sender: activeChat.name, isSelf: false, time: formatClock(state.minuteOfDay), text: mReplies[activeChat.id] || '行情难测，小心控制杠杆！' });
+            activeChat.messages.push({ sender: resolveWechatSender(activeChat.id, activeChat.name), isSelf: false, time: formatClock(state.minuteOfDay), text: mReplies[activeChat.id] || '行情难测，小心控制杠杆！' });
             renderWechatModal();
           };
         }
@@ -5611,7 +5848,7 @@
       // 10. SIMULATION TICK & EVENT DISPATCH
       // ============================================================
       function isAnyModalOpen() {
-        const ids = ['modal-intro', 'modal-codex', 'modal-morning', 'modal-calendar', 'modal-wechat', 'modal-event', 'modal-eod', 'modal-finance', 'modal-settings', 'modal-gameover'];
+        const ids = ['modal-intro', 'modal-codex', 'modal-morning', 'modal-calendar', 'modal-wechat', 'modal-event', 'modal-eod', 'modal-finance', 'modal-shop', 'modal-settings', 'modal-gameover'];
         return ids.some((id) => {
           const el = document.getElementById(id);
           return el && !el.classList.contains('hidden');
@@ -5941,6 +6178,7 @@
           const a = {};
           ['health','sanity','credit','bond','dignity'].forEach((k) => { if (eff[k]) a[k] = eff[k]; });
           if (Object.keys(a).length) applyAttrs(a);
+          if (eff.closeChat) closeWechatChat(eff.closeChat, eff.closeReason || (eff.closeChat==='parents'?'家人关系破裂':'恋人关系破裂'));
         };
         if (Math.random() < 0.65) {
           const rolePool = state.fallenRoute
@@ -6116,6 +6354,7 @@
         state.day += 1;
         state.date = new Date(state.date.getTime() + 86400000);
         state.minuteOfDay = 9 * 60;
+        updateShopPrices();
         state.todayPlan = plan;
         state.tradePnlToday = 0;
         state.sideIncomeToday = 0;
@@ -7364,7 +7603,8 @@
         }).join('') + corrCard;
 
         document.getElementById('ui-balance').textContent = `$${state.balance.toFixed(2)}`;
-        document.getElementById('ui-equity').textContent = `$${m.equity.toFixed(2)}`;
+        document.getElementById('ui-equity').textContent = `$${(m.equity + getOwnedAssetValue()).toFixed(2)}`;
+        document.getElementById('ui-equity').title = '账户权益 + 商城资产估值；商城资产不计入外汇保证金';
         const uEl = document.getElementById('ui-unrealized');
         uEl.textContent = `${m.unrealized >= 0 ? '+' : ''}$${m.unrealized.toFixed(2)}`;
         uEl.className = `font-mono-num font-bold text-sm ${m.unrealized > 0 ? 'text-emerald-400' : (m.unrealized < 0 ? 'text-rose-400' : 'text-slate-300')}`;
@@ -7537,6 +7777,7 @@
       }
 
       function renderAll() {
+        syncRelationshipClosures();
         renderLiveUI();
         renderStaticTabs();
       }
@@ -7554,6 +7795,7 @@
       }
 
       function enterTerminal(showMorningNow = false) {
+        normalizeWechatHistory();
         document.getElementById('start-screen').classList.add('hidden');
         document.getElementById('modal-gameover').classList.add('hidden');
         document.getElementById('game-screen').classList.remove('hidden');
@@ -7589,7 +7831,16 @@
           b.classList.toggle('text-slate-300', !act);
         });
 
-        if (activeCodexTab === 'story') {
+        if (activeCodexTab === 'shop') {
+          const items = getShopCatalog(id.id);
+          body.innerHTML = `<div class="p-4 rounded-xl bg-slate-900/90 border border-cyan-700/50 space-y-3">
+            <div class="text-sm font-extrabold text-cyan-200">🛍️ ${id.icon} ${id.name} · 商城资产规则</div>
+            <p class="text-xs text-slate-300">每个身份仅有三类商品：车辆、住房（大学生/家庭主妇/富二代以身份适配的贵重替代资产替代）和身份专属奢侈品。每个新交易日三类商品共用同一个 ±4.5% 涨跌幅，估值限制在标价的 55%–180%；买入当天锁定，次日才可转售，成交扣除 8% 手续费。资产估值计入总净值显示，但不计入外汇保证金。</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2">${items.map((item) => `<div class="p-3 rounded-lg bg-slate-950/70 border border-slate-800"><strong class="text-white">${item.icon} ${item.name}</strong><div class="text-[10px] text-cyan-300 mt-0.5">${item.kind} · 初始参考价 $${item.basePrice.toLocaleString()}</div><div class="text-[11px] text-slate-400 mt-1">${item.desc}</div></div>`).join('')}</div>
+            <div class="p-3 rounded-lg bg-indigo-950/30 border border-indigo-800/50 text-[11px] text-indigo-100">成交后会由恋人、家人、群友等其他未关闭聊天给出祝贺或反馈；已破裂的聊天不会再收到或发送后续内容。购买示例：恋人“听说你入手了【商品名】，花了 $【成交金额】！喜欢就好，记得留足日常周转金呀 ❤️”；家人提醒保管并留现金应急。转售示例：恋人询问资金安排，家人提醒先稳妥安排回笼资金。</div>
+            <div class="p-3 rounded-lg bg-rose-950/25 border border-rose-800/50 text-[11px] text-rose-100"><strong>🔒 关系关闭规则：</strong>家人事件中明确选择断绝/拉黑，或恋人事件明确分手后决绝处理、恋人好感归零，都会永久关闭对应聊天；关闭后不再筛选该聊天事件，脚本消息也会被拦截。当前会话来源聊天不会收到本次商城反馈。</div>
+          </div>`;
+        } else if (activeCodexTab === 'story') {
           const intro = FIRST_PERSON_INTROS[id.id];
           const meta = STORYLINE_META[id.id];
           const cp = CORRUPTOR_PROFILES[id.id];
@@ -7923,6 +8174,10 @@
           romance: { ...defaults.romance, ...(loaded.romance || {}) },
           mediaCred: { ...defaults.mediaCred, ...(loaded.mediaCred || {}) },
           wechat: loaded.wechat ? { ...defaults.wechat, ...loaded.wechat, chats: { ...defaults.wechat.chats, ...(loaded.wechat.chats || {}) } } : defaults.wechat,
+          relationshipClosures: { parents: false, partner: false, ...(loaded.relationshipClosures || {}) },
+          assets: Array.isArray(loaded.assets) ? loaded.assets : [],
+          shopPrices: { ...defaults.shopPrices, ...(loaded.shopPrices || {}) },
+          shopLastUpdateDay: Number.isFinite(loaded.shopLastUpdateDay) ? loaded.shopLastUpdateDay : Math.max(1, (loaded.day || 1) - 1),
           wcFlags: { ...(loaded.wcFlags || {}) },
           wcContext: { borrowUntil: 0, skillUntil: 0, ...(loaded.wcContext || {}) },
           uniqueEventsTriggered: Array.isArray(loaded.uniqueEventsTriggered) ? loaded.uniqueEventsTriggered : [],
@@ -8106,6 +8361,12 @@
 
         document.getElementById('btn-start-next-day').addEventListener('click', startNextDay);
 
+        document.getElementById('btn-open-shop').addEventListener('click', () => {
+          if (!state) return;
+          renderShopModal();
+          document.getElementById('modal-shop').classList.remove('hidden');
+        });
+        document.getElementById('btn-close-shop').addEventListener('click', () => document.getElementById('modal-shop').classList.add('hidden'));
         document.getElementById('btn-open-finance').addEventListener('click', () => {
           if (!state || state.gameOver) return;
           document.getElementById('fin-debt').textContent = `$${state.debt.toFixed(2)}`;
